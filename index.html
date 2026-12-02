@@ -441,7 +441,7 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '9';
+const APP_VERSION = '10';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -1131,13 +1131,8 @@ function viewSeason() {
 }
 
 /* ---------- MVP de la jornada ---------- */
-function mvpCloses(m) {                 // el miércoles a las 9:00 siguiente al partido
-  const end = new Date(m.date.getTime() + DURACION_MIN * 60000);
-  const d = new Date(end); d.setHours(9, 0, 0, 0);
-  d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7));
-  if (d <= end) d.setDate(d.getDate() + 7);
-  return d;
-}
+const MVP_HORAS = 24;                   // la votación dura 24 h desde que acaba el partido
+function mvpCloses(m) { return new Date(m.date.getTime() + (DURACION_MIN + MVP_HORAS * 60) * 60000); }
 const matchEnded = m => m.date.getTime() + DURACION_MIN * 60000 <= Date.now();
 function mvpVoting() {                  // partido cuya votación está abierta (o null)
   const last = [...OUR_MATCHES].reverse().find(matchEnded);
@@ -1166,7 +1161,7 @@ function viewMvp() {
     const votos = mvpVotes(open.j), mine = S.user ? votos[S.user] : null, n = Object.keys(votos).length;
     const cl = mvpCloses(open);
     out += `<div class="mvp-q">¿Quién ha sido el MVP de la <b>jornada ${open.j}</b>?</div>
-      <div class="muted small" style="text-align:center">${n} ${n === 1 ? 'voto' : 'votos'} · se cierra el ${DIAS[cl.getDay()]} ${cl.getDate()} a las 9:00. El ganador sale al cerrar.</div>
+      <div class="muted small" style="text-align:center">${n} ${n === 1 ? 'voto' : 'votos'} · se cierra el ${DIAS[cl.getDay()]} ${cl.getDate()} a las ${hora(cl)}. El ganador sale al cerrar.</div>
       <div class="mvp-grid">${mvpCandidates(open).map(p => `<button class="mvp-c ${p.id === mine ? 'on' : ''}" data-mvp="${p.id}" ${p.id === S.user ? 'disabled' : ''}>
         ${ourKit(p.n, surname(p))}<span>${h(p.name.split(' ')[0])}</span></button>`).join('')}</div>`;
     if (!S.user) out += `<div class="muted small" style="text-align:center;margin-top:8px">Inicia sesión para votar.</div>`;
