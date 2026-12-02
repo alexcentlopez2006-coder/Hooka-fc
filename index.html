@@ -274,6 +274,29 @@ table.cls{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
 .pl .nm{font-weight:700;font-size:14px;margin-top:5px;line-height:1.1}
 .pl .ps{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
 .pl.me{border-color:var(--gold)}
+.pl-mvp{position:absolute;top:10px;right:8px;display:flex;align-items:center;gap:1px;color:var(--gold);font-family:'Oswald';font-weight:600;font-size:13px}
+.pl-mvp svg{width:16px;height:16px;filter:drop-shadow(0 0 4px rgba(234,171,47,.6))}
+
+/* ---------- MVP ---------- */
+.card h2 > svg{width:20px;height:20px;color:var(--gold)}
+.mvp-card{background:radial-gradient(90% 60% at 50% 100%,rgba(234,171,47,.12),transparent 70%),var(--card)}
+.mvp-q{text-align:center;font-size:16px;margin:2px 0 4px}
+.mvp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.mvp-c{background:radial-gradient(80% 60% at 50% 35%,rgba(120,150,235,.22),transparent 75%),var(--bg2);border:1.5px solid var(--line);border-radius:10px;padding:6px 2px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600}
+.mvp-c .kitsvg{width:88%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7))}
+.mvp-c.on{border-color:var(--gold);background:radial-gradient(80% 60% at 50% 35%,rgba(234,171,47,.28),transparent 75%),var(--bg2);color:var(--gold)}
+.mvp-c:disabled{opacity:.35}
+.mvp-sep{margin:16px 0 6px;text-align:center;font-family:'Oswald';text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--tan)}
+.mvp-win{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.mvp-w{display:flex;flex-direction:column;align-items:center;max-width:150px}
+.mvp-kit{position:relative;width:130px;padding-top:10px}
+.mvp-kit::before{content:"";position:absolute;inset:-6px -20px -10px;z-index:0;background:radial-gradient(closest-side,rgba(234,171,47,.38),rgba(234,171,47,.08) 60%,transparent)}
+.mvp-kit .kitsvg{position:relative;z-index:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.8))}
+.mvp-crown{position:absolute;z-index:2;top:-10px;left:50%;transform:translateX(-50%) rotate(-8deg);color:var(--gold)}
+.mvp-crown svg{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(234,171,47,.7))}
+.mvp-name{font-family:'Oswald';font-weight:600;font-size:22px;text-transform:uppercase;margin-top:6px;text-align:center;line-height:1.1}
+.mvp-meta{text-align:center;color:var(--mut);font-size:13px;margin-top:6px}
 
 /* ---------- Hoja inferior / modales ---------- */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:50;display:none}
@@ -418,7 +441,7 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '8';
+const APP_VERSION = '9';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -771,7 +794,7 @@ function standings() {
    ESTADO
    ===================================================================== */
 const S = {
-  user: null, conv: {}, res: {}, ajustes: {}, registrados: {},
+  user: null, conv: {}, res: {}, ajustes: {}, registrados: {}, mvp: {},
   tab: 'inicio', ptab: 'partidos', jornada: null,
   forceOpen: false, pending: null, busy: false,
   sheet: null, cc: null,
@@ -780,7 +803,7 @@ const S = {
 /* =====================================================================
    CAPA DE DATOS: Firebase o modo prueba local
    ===================================================================== */
-const COLS = ['convocatorias', 'resultados', 'ajustes', 'registrados'];
+const COLS = ['convocatorias', 'resultados', 'ajustes', 'registrados', 'mvp'];
 const emailOf = id => `${id}@jugadores.${DOMINIO}.app`;
 const passOf = code => PASS_PREFIX + code;
 
@@ -905,6 +928,15 @@ const DB = {
     if (this.mode === 'local') return this.lset('ajustes', id, d);
     await this.db.collection('ajustes').doc(id).set(d);
   },
+  /* --- MVP: cada uno solo toca su propio voto --- */
+  async voteMvp(j, me, cand) {
+    const key = 'J' + j;
+    if (this.mode === 'local') {
+      const d = this.lget('mvp')[key] || { votos: {} };
+      return this.lset('mvp', key, { votos: { ...d.votos, [me]: cand }, actualizado: this.now() });
+    }
+    await this.db.collection('mvp').doc(key).set({ votos: { [me]: cand }, actualizado: this.now() }, { merge: true });
+  },
 };
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -921,6 +953,7 @@ const I = {
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 11H5z"/></svg>',
   pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
 };
 // Corona de laurel para la ficha
@@ -1038,6 +1071,7 @@ function viewInicio() {
   }
   out += viewSeason();
   out += viewTop();
+  out += viewMvp();
   if (DB.mode === 'local') out += `<div class="localnote">Modo prueba local: los datos solo se guardan en este móvil.</div>`;
   return out;
 }
@@ -1094,6 +1128,73 @@ function viewSeason() {
     <div class="racha"><span class="lbl">Últimos ${racha.length}</span>${racha.map((x, i) =>
       `<i class="${x.k} ${i === racha.length - 1 ? 'last' : ''}" title="J${x.m.j}: ${x.a}-${x.b}" data-match="${x.m.mid}">${x.k}</i>`).join('')}</div>
   </section>`;
+}
+
+/* ---------- MVP de la jornada ---------- */
+function mvpCloses(m) {                 // el miércoles a las 9:00 siguiente al partido
+  const end = new Date(m.date.getTime() + DURACION_MIN * 60000);
+  const d = new Date(end); d.setHours(9, 0, 0, 0);
+  d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7));
+  if (d <= end) d.setDate(d.getDate() + 7);
+  return d;
+}
+const matchEnded = m => m.date.getTime() + DURACION_MIN * 60000 <= Date.now();
+function mvpVoting() {                  // partido cuya votación está abierta (o null)
+  const last = [...OUR_MATCHES].reverse().find(matchEnded);
+  if (!last) return null;
+  return (S.forceMvp || Date.now() < mvpCloses(last)) ? last : null;
+}
+function mvpVotes(j) { const d = S.mvp['J' + j]; return d && d.votos && typeof d.votos === 'object' ? d.votos : {}; }
+function mvpWinners(j) {
+  const cnt = {};
+  for (const [voter, c] of Object.entries(mvpVotes(j))) if (PBY[c] && c !== voter) cnt[c] = (cnt[c] || 0) + 1;
+  const max = Math.max(0, ...Object.values(cnt));
+  return max ? { ids: Object.keys(cnt).filter(id => cnt[id] === max), votos: max, total: Object.values(cnt).reduce((a, b) => a + b, 0) } : null;
+}
+function mvpCandidates(m) {
+  const c = conv(m.j).si.filter(id => PBY[id]);
+  return (c.length >= 2 ? c : PLAYERS.map(p => p.id)).map(id => PBY[id]).sort((a, b) => a.n - b.n);
+}
+function mvpCount(id) {                 // veces que ha sido MVP (votaciones ya cerradas)
+  const open = mvpVoting();
+  return OUR_MATCHES.filter(m => matchEnded(m) && m !== open).reduce((n, m) => { const w = mvpWinners(m.j); return n + (w && w.ids.includes(id) ? 1 : 0); }, 0);
+}
+function viewMvp() {
+  const open = mvpVoting();
+  let out = `<section class="card mvp-card"><h2>${I.crown} MVP <span class="tag">${open ? 'Votación abierta' : ''}</span></h2>`;
+  if (open) {
+    const votos = mvpVotes(open.j), mine = S.user ? votos[S.user] : null, n = Object.keys(votos).length;
+    const cl = mvpCloses(open);
+    out += `<div class="mvp-q">¿Quién ha sido el MVP de la <b>jornada ${open.j}</b>?</div>
+      <div class="muted small" style="text-align:center">${n} ${n === 1 ? 'voto' : 'votos'} · se cierra el ${DIAS[cl.getDay()]} ${cl.getDate()} a las 9:00. El ganador sale al cerrar.</div>
+      <div class="mvp-grid">${mvpCandidates(open).map(p => `<button class="mvp-c ${p.id === mine ? 'on' : ''}" data-mvp="${p.id}" ${p.id === S.user ? 'disabled' : ''}>
+        ${ourKit(p.n, surname(p))}<span>${h(p.name.split(' ')[0])}</span></button>`).join('')}</div>`;
+    if (!S.user) out += `<div class="muted small" style="text-align:center;margin-top:8px">Inicia sesión para votar.</div>`;
+    else if (mine) out += `<div class="mystate" style="margin-top:10px">Has votado a <b>${h(PBY[mine].name)}</b>. Puedes cambiarlo hasta que se cierre.</div>`;
+  }
+  // último MVP decidido
+  const done = [...OUR_MATCHES].reverse().filter(m => matchEnded(m) && m !== open);
+  const lastWin = done.map(m => ({ m, w: mvpWinners(m.j) })).find(x => x.w);
+  if (lastWin) {
+    const { m, w } = lastWin;
+    out += `${open ? '<div class="mvp-sep">Último MVP</div>' : ''}<div class="mvp-win">${w.ids.map(id => { const p = PBY[id]; return `
+      <button class="mvp-w" data-player="${id}"><div class="mvp-kit">${ourKit(p.n, surname(p))}<span class="mvp-crown">${I.crown}</span></div>
+      <div class="mvp-name">${h(p.name)}${cap(id)}</div></button>`; }).join('')}</div>
+      <div class="mvp-meta">MVP · Jornada ${m.j} · vs ${h(T[m.home === US_ABBR ? m.away : m.home])} · ${w.votos} de ${w.total} ${w.total === 1 ? 'voto' : 'votos'}${w.ids.length > 1 ? ' (empate)' : ''}</div>`;
+  } else if (!open) {
+    out += `<div class="empty">Después de cada partido se vota al MVP de la jornada. ¡El primero está por decidir!</div>`;
+  }
+  if (QS.has('prueba')) out += `<button class="prueba" id="btnPruebaMvp">${S.forceMvp ? 'Quitar simulación' : 'Simular votación MVP abierta'}</button>`;
+  return out + `</section>`;
+}
+async function voteMvp(cand) {
+  const m = mvpVoting(); if (!m) return toast('La votación está cerrada');
+  if (!S.user) return openLogin();
+  if (cand === S.user) return toast('No puedes votarte a ti mismo');
+  if (S.busy) return; S.busy = true;
+  try { await DB.voteMvp(m.j, S.user, cand); toast(`Voto para ${PBY[cand].name}`); }
+  catch (e) { console.warn(e); toast('No se ha podido guardar el voto'); }
+  S.busy = false; render();
 }
 
 function topScorers() {
@@ -1194,7 +1295,7 @@ function viewPlantilla() {
     if (!ps.length) continue;
     out += `<div class="grp"><h3>${label}</h3><div class="grid">`;
     for (const p of ps) out += `<button class="pl ${p.id === S.user ? 'me' : ''}" data-player="${p.id}">${ourKit(p.n, surname(p))}
-      <div class="nm">${h(p.name)}${cap(p.id)}</div><div class="ps">${POS_NAME[p.pos]}</div></button>`;
+      <div class="nm">${h(p.name)}${cap(p.id)}</div><div class="ps">${POS_NAME[p.pos]}</div>${mvpCount(p.id) ? `<span class="pl-mvp" title="MVP">${I.crown}${mvpCount(p.id) > 1 ? mvpCount(p.id) : ''}</span>` : ''}</button>`;
     out += `</div></div>`;
   }
   return out;
@@ -1222,6 +1323,8 @@ function statBoxes(p, st) {
   const items = p.pos === 'POR'
     ? [['pj', 'Partidos'], ['cs', 'Porterías a cero']]
     : [['pj', 'Partidos'], ['g', 'Goles'], ['a', 'Asistencias']];
+  const mv = mvpCount(p.id);
+  if (mv) { items.push(['mvp', 'MVP']); st = { ...st, mvp: mv }; }
   return `<div class="stats" style="grid-template-columns:repeat(${items.length},1fr)">${items.map(([k, l]) => `<div><b>${st[k]}</b><span>${l}</span></div>`).join('')}</div>`;
 }
 function sheetPlayer(id) {
@@ -1433,6 +1536,8 @@ document.addEventListener('click', async e => {
   if (t.id === 'btnSi') return vote('si');
   if (t.id === 'btnNo') return vote('no');
   if (t.id === 'btnPrueba') { S.forceOpen = !S.forceOpen; render(); return; }
+  if (t.id === 'btnPruebaMvp') { S.forceMvp = !S.forceMvp; render(); return; }
+  if (d.mvp) return voteMvp(d.mvp);
   if (t.id === 'icsBtn') return downloadIcs(d.mid);
   if (d.edit) return startEditResult(d.edit);
   if (d.editstats) return startEditStats(d.editstats);
@@ -1515,7 +1620,7 @@ setInterval(() => { if (S.tab === 'inicio' && !S.sheet && !S.cc) render(); }, 60
 let rt;
 DB.init(
   (col, map) => {
-    const k = { convocatorias: 'conv', resultados: 'res', ajustes: 'ajustes', registrados: 'registrados' }[col];
+    const k = { convocatorias: 'conv', resultados: 'res', ajustes: 'ajustes', registrados: 'registrados', mvp: 'mvp' }[col];
     S[k] = map; clearTimeout(rt); rt = setTimeout(render, 30);
   },
   id => {
