@@ -287,6 +287,12 @@ table.cls{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
 .mvp-c .kitsvg{width:88%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7))}
 .mvp-c.on{border-color:var(--gold);background:radial-gradient(80% 60% at 50% 35%,rgba(234,171,47,.28),transparent 75%),var(--bg2);color:var(--gold)}
 .mvp-c:disabled{opacity:.35}
+.mvp-next{text-align:center;font-size:14px;color:var(--mut)}
+.mvp-cd{margin:4px 0 6px}
+.mvp-cd .cd{margin:6px 0 8px}
+.mvp-cdl{text-align:center;font-family:'Oswald';text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:var(--tan);margin-top:6px}
+.mvp-cd.open .mvp-cdl{color:var(--gold)}
+.mvp-cd.open .cd b{color:var(--gold)}
 .mvp-sep{margin:16px 0 6px;text-align:center;font-family:'Oswald';text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--tan)}
 .mvp-win{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .mvp-w{display:flex;flex-direction:column;align-items:center;max-width:150px}
@@ -441,7 +447,7 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '10';
+const APP_VERSION = '11';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -1157,11 +1163,19 @@ function mvpCount(id) {                 // veces que ha sido MVP (votaciones ya 
 function viewMvp() {
   const open = mvpVoting();
   let out = `<section class="card mvp-card"><h2>${I.crown} MVP <span class="tag">${open ? 'Votación abierta' : ''}</span></h2>`;
+  if (!open) {                          // cuenta atrás hasta que se abra la próxima votación
+    const nx = OUR_MATCHES.find(m => !matchEnded(m));
+    if (nx) {
+      const t = nx.date.getTime() + DURACION_MIN * 60000;
+      out += `<div class="mvp-next">Votación del MVP de la jornada ${nx.j}</div><div id="mvpcd" class="mvp-cd" data-t="${t}" data-l="Se abre en"></div>`;
+    }
+  }
   if (open) {
     const votos = mvpVotes(open.j), mine = S.user ? votos[S.user] : null, n = Object.keys(votos).length;
     const cl = mvpCloses(open);
     out += `<div class="mvp-q">¿Quién ha sido el MVP de la <b>jornada ${open.j}</b>?</div>
-      <div class="muted small" style="text-align:center">${n} ${n === 1 ? 'voto' : 'votos'} · se cierra el ${DIAS[cl.getDay()]} ${cl.getDate()} a las ${hora(cl)}. El ganador sale al cerrar.</div>
+      <div id="mvpcd" class="mvp-cd open" data-t="${cl.getTime()}" data-l="Se cierra en"></div>
+      <div class="muted small" style="text-align:center">${n} ${n === 1 ? 'voto' : 'votos'} hasta ahora · el ganador sale al cerrar.</div>
       <div class="mvp-grid">${mvpCandidates(open).map(p => `<button class="mvp-c ${p.id === mine ? 'on' : ''}" data-mvp="${p.id}" ${p.id === S.user ? 'disabled' : ''}>
         ${ourKit(p.n, surname(p))}<span>${h(p.name.split(' ')[0])}</span></button>`).join('')}</div>`;
     if (!S.user) out += `<div class="muted small" style="text-align:center;margin-top:8px">Inicia sesión para votar.</div>`;
@@ -1172,7 +1186,7 @@ function viewMvp() {
   const lastWin = done.map(m => ({ m, w: mvpWinners(m.j) })).find(x => x.w);
   if (lastWin) {
     const { m, w } = lastWin;
-    out += `${open ? '<div class="mvp-sep">Último MVP</div>' : ''}<div class="mvp-win">${w.ids.map(id => { const p = PBY[id]; return `
+    out += `<div class="mvp-sep">Último MVP</div><div class="mvp-win">${w.ids.map(id => { const p = PBY[id]; return `
       <button class="mvp-w" data-player="${id}"><div class="mvp-kit">${ourKit(p.n, surname(p))}<span class="mvp-crown">${I.crown}</span></div>
       <div class="mvp-name">${h(p.name)}${cap(id)}</div></button>`; }).join('')}</div>
       <div class="mvp-meta">MVP · Jornada ${m.j} · vs ${h(T[m.home === US_ABBR ? m.away : m.home])} · ${w.votos} de ${w.total} ${w.total === 1 ? 'voto' : 'votos'}${w.ids.length > 1 ? ' (empate)' : ''}</div>`;
@@ -1215,16 +1229,26 @@ function viewTop() {
   return out + `</section>`;
 }
 
-function tick() {
-  const el = document.getElementById('cd'); if (!el) return;
-  const m = nextMatch(); if (!m) { el.innerHTML = ''; return; }
-  let ms = m.date - Date.now();
-  if (ms <= 0) { el.innerHTML = `<div class="cd-live">¡En juego!</div>`; return; }
+function cdBoxes(ms) {
   const d = Math.floor(ms / 864e5); ms -= d * 864e5;
   const hh = Math.floor(ms / 36e5); ms -= hh * 36e5;
   const mm = Math.floor(ms / 6e4); ms -= mm * 6e4;
   const ss = Math.floor(ms / 1e3);
-  el.innerHTML = `<div class="cd"><div><b>${d}</b><span>días</span></div><div><b>${pad(hh)}</b><span>horas</span></div><div><b>${pad(mm)}</b><span>min</span></div><div><b>${pad(ss)}</b><span>seg</span></div></div>`;
+  return `<div class="cd"><div><b>${d}</b><span>días</span></div><div><b>${pad(hh)}</b><span>horas</span></div><div><b>${pad(mm)}</b><span>min</span></div><div><b>${pad(ss)}</b><span>seg</span></div></div>`;
+}
+function tick() {
+  const el = document.getElementById('cd');
+  if (el) {
+    const m = nextMatch();
+    if (!m) el.innerHTML = '';
+    else { const ms = m.date - Date.now(); el.innerHTML = ms <= 0 ? `<div class="cd-live">¡En juego!</div>` : cdBoxes(ms); }
+  }
+  const mc = document.getElementById('mvpcd');
+  if (mc) {
+    const ms = Number(mc.dataset.t) - Date.now();
+    if (ms <= 0) { if (!S.sheet && !S.cc) render(); return; }   // se abre o se cierra: cambia la tarjeta
+    mc.innerHTML = `<div class="mvp-cdl">${mc.dataset.l}</div>${cdBoxes(ms)}`;
+  }
 }
 
 /* ---------- PARTIDOS ---------- */
