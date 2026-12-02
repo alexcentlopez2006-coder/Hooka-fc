@@ -365,7 +365,7 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '2';
+const APP_VERSION = '3';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -383,25 +383,31 @@ const DURACION_MIN = 60;
 // La clasificación necesita los resultados de TODOS los partidos de cada jornada.
 // Mientras solo estén los nuestros, se muestra un aviso en vez de la tabla.
 const CLASIFICACION_COMPLETA = false;
+// Mientras tanto se enseña la clasificación oficial copiada de la web de la liga (actualízala a mano).
+const CLASIFICACION_OFICIAL = {
+  tras: 6,                                 // jornada
+  pts: { VIV: 18, INT: 15, LUK: 15, ALP: 13, ATL: 12, PIN: 12, SER: 10, TAB: 10,
+         ALC: 9, BRO: 6, LOS: 6, PAK: 6, TEI: 6, MAF: 3, ALA: 1, AST: 0 },
+};
 
 // Abreviatura → nombre
 const T = {
   ALA: US,
   TAB: 'La Taberna S23',
-  LOS: 'LOS',                              // ⚠️ falta el nombre completo
+  LOS: 'Los Manolos',
   LUK: 'Lukmi',
-  PAK: 'Paketinaikos Derradr',
-  PIN: 'Pinos F.C.',
+  PAK: 'Paquete de Derradrift',
+  PIN: 'Pinos FC',
   TEI: 'Schalke Teinflo',
   SER: 'Seres Vivos',
-  VIV: 'Vive Óptica F.C.',
+  VIV: 'Vive Óptica FC',
   INT: 'Integral de Imagen',
-  BRO: "Bronson's Box C.F.",
+  BRO: "Bronson's Box CF",
   ATL: 'Atlético Dago',
   AST: 'Aston Birras',
   ALC: 'Alcoholcon',
   ALP: 'Al Palo Manolo',
-  MAF: 'La Mafia del Balón F',
+  MAF: 'La Mafia del Balón FC',
 };
 
 // jornada: [fecha, [ ['LOC-VIS', 'g-g' (opcional), 'goleadores,nuestros' (opcional), 'hh:mm'], … ] ]
@@ -912,7 +918,12 @@ function viewPartidos() {
       out += `</button>`;
     }
   } else if (!CLASIFICACION_COMPLETA) {
-    out += `<section class="card"><h2>Clasificación</h2><div class="muted small">Todavía no están los partidos del resto de equipos de la ${h(LIGA)}, así que la tabla saldría mal. En cuanto se añadan, se calculará sola.</div></section>`;
+    const of = CLASIFICACION_OFICIAL, abs = Object.keys(of.pts);   // el orden es el de la web
+    out += `<table class="cls"><thead><tr><th></th><th class="t">Equipo</th><th>Pts</th></tr></thead><tbody>`;
+    abs.forEach((ab, i) => {
+      out += `<tr class="${ab === US_ABBR ? 'us' : ''}"><td class="pos">${i + 1}</td><td class="t">${h(T[ab] || ab)}</td><td class="pts">${of.pts[ab]}</td></tr>`;
+    });
+    out += `</tbody></table><p class="muted small">Clasificación oficial de la ${h(LIGA)} tras la jornada ${of.tras}.</p>`;
   } else {
     const rows = standings();
     out += `<table class="cls"><thead><tr><th></th><th class="t">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>`;
