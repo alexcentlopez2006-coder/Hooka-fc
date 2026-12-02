@@ -418,7 +418,7 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '7';
+const APP_VERSION = '8';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -469,7 +469,6 @@ const KIT = {
 //  · goleadores: ids de PLAYERS separados por comas. 'pp' = gol en propia del rival. 'id(p)' = de penalti.
 //  · ⚠️ NO cambiar el orden de los partidos ya escritos (su posición es su id en Firebase).
 //    Los que falten se añaden AL FINAL de su jornada; en la app se ordenan solos por hora.
-//  · J11: faltan 3 partidos. J12–J15: solo está el nuestro.
 const CALENDAR = {
   1: ['2026-10-17', [
     ['ALA-TAB', '2-2', '', '17:30', 'VE1'],
@@ -577,18 +576,49 @@ const CALENDAR = {
     ['PAK-SER', '', '', '17:30', 'VE2'],
     ['TAB-BRO', '', '', '18:30', 'VE2'],
     ['LUK-VIV', '', '', '18:30', 'VE1'],
+    ['ALP-AST', '', '', '19:30', 'VE2'],
+    ['MAF-ALC', '', '', '20:30', 'VE1'],
+    ['PIN-TEI', '', '', '20:30', 'VE2'],
   ]],
   12: ['2027-01-30', [
     ['AST-ALA', '', '', '17:30', 'VE1'],
+    ['INT-LUK', '', '', '17:30', 'VE2'],
+    ['ALC-ALP', '', '', '18:30', 'VE2'],
+    ['BRO-LOS', '', '', '18:30', 'VE1'],
+    ['TEI-MAF', '', '', '19:30', 'VE2'],
+    ['VIV-PAK', '', '', '19:30', 'VE1'],
+    ['ATL-TAB', '', '', '20:30', 'VE1'],
+    ['SER-PIN', '', '', '20:30', 'VE2'],
   ]],
   13: ['2027-02-06', [
     ['ALA-ALC', '', '', '20:30', 'VE1'],
+    ['LOS-ATL', '', '', '17:30', 'VE2'],
+    ['PIN-VIV', '', '', '17:30', 'VE1'],
+    ['LUK-BRO', '', '', '18:30', 'VE1'],
+    ['PAK-INT', '', '', '18:30', 'VE2'],
+    ['TAB-AST', '', '', '19:30', 'VE1'],
+    ['TEI-SER', '', '', '19:30', 'VE2'],
+    ['MAF-ALP', '', '', '20:30', 'VE2'],
   ]],
   14: ['2027-02-13', [
     ['ALP-ALA', '', '', '19:30', 'VE1'],
+    ['ALC-TAB', '', '', '17:30', 'VE2'],
+    ['AST-LOS', '', '', '17:30', 'VE1'],
+    ['ATL-LUK', '', '', '18:30', 'VE2'],
+    ['INT-PIN', '', '', '18:30', 'VE1'],
+    ['BRO-PAK', '', '', '19:30', 'VE2'],
+    ['MAF-SER', '', '', '20:30', 'VE1'],
+    ['VIV-TEI', '', '', '20:30', 'VE2'],
   ]],
   15: ['2027-02-20', [
     ['ALA-MAF', '', '', '18:30', 'VE1'],
+    ['LUK-AST', '', '', '17:30', 'VE1'],
+    ['PAK-ATL', '', '', '17:30', 'VE2'],
+    ['LOS-ALC', '', '', '18:30', 'VE2'],
+    ['PIN-BRO', '', '', '19:30', 'VE1'],
+    ['SER-VIV', '', '', '19:30', 'VE2'],
+    ['TAB-ALP', '', '', '20:30', 'VE2'],
+    ['TEI-INT', '', '', '20:30', 'VE1'],
   ]],
 };
 
