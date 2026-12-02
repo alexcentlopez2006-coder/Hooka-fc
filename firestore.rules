@@ -3,13 +3,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function me() { return request.auth.token.email.split('@')[0]; }
-    function plantilla() { return ['portero-uno', 'portero-dos', 'defensa-uno', 'defensa-dos', 'defensa-tres', 'medio-uno', 'medio-dos', 'medio-tres', 'extremo-uno', 'extremo-dos', 'delantero-uno', 'delantero-dos']; }
+    function plantilla() { return ['tomas-vila', 'javier-checa', 'hector-asensio', 'breyen-bedon', 'mario-corral', 'carlos-crespo', 'mateo-sanchez', 'alejandro-suarez', 'juan-sanchez', 'javier-lopez', 'antonio-clavel', 'ismael-rodriguez', 'mario-clavel', 'samir-villa', 'alejandro-samblas', 'miguel-del-valle', 'jaime-aguilar']; }
     function logueado() {
       return request.auth != null && request.auth.token.email != null
         && request.auth.token.email.matches('^[a-z0-9-]+@jugadores[.]hookahbillelam[.]app$')
         && me() in plantilla();
     }
-    function capitan() { return logueado() && me() in ['medio-tres', 'defensa-uno']; }
+    function capitan() { return logueado() && me() in []; }
     function formaValida(d) {
       return d.keys().hasOnly(['si','no','actualizado']) && d.si is list && d.no is list
         && d.si.size() <= 12 && d.si.toSet().intersection(d.no.toSet()).size() == 0;
@@ -43,7 +43,7 @@ service cloud.firestore {
     }
     match /resultados/{partido} {
       allow read: if true;
-      allow create, update: if capitan() && partido.matches('J[0-9]{1,2}_[0-2]')
+      allow create, update: if capitan() && partido.matches('J[0-9]{1,2}_[0-0]')
         && request.resource.data.keys().hasOnly(['hg','ag','goles','por','actualizado'])
         && request.resource.data.hg is int && request.resource.data.hg >= 0 && request.resource.data.hg <= 30
         && request.resource.data.ag is int && request.resource.data.ag >= 0 && request.resource.data.ag <= 30

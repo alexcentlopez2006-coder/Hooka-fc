@@ -365,63 +365,91 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '1';
+const APP_VERSION = '2';
 
 /* =====================================================================
    DATOS DEL EQUIPO
    ===================================================================== */
 const US = 'Al Hookah Billelam';
-const US_ABBR = 'AHB';
+const US_ABBR = 'ALA';                     // abreviatura de la liga
 const LEMA = 'Humo, garra y fútbol';
+const LIGA = 'Liga F-7 Velilla de San Antonio';
 const DOMINIO = 'hookahbillelam';          // correo interno: <id>@jugadores.hookahbillelam.app
 const PASS_PREFIX = 'ahb-';                // contraseña en Firebase: ahb-<código>
-const VENUE = 'Campo por confirmar';
-const MAPS = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(VENUE);
-const PRIMERA_HORA = 9;                    // 1º partido de la jornada a las 09:00, 2º a las 10:00…
+const VENUE = 'Velilla de San Antonio · VE1';
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Campo de fútbol Velilla de San Antonio');
+const PRIMERA_HORA = 9;                    // solo si un partido no trae hora: 1º a las 9:00, 2º a las 10:00…
 const DURACION_MIN = 60;
+// La clasificación necesita los resultados de TODOS los partidos de cada jornada.
+// Mientras solo estén los nuestros, se muestra un aviso en vez de la tabla.
+const CLASIFICACION_COMPLETA = false;
 
-// Abreviatura → nombre. ⚠️ DATOS DE EJEMPLO: pendientes del calendario real.
+// Abreviatura → nombre
 const T = {
-  AHB: US,
-  RIV1: 'Rival 1',
-  RIV2: 'Rival 2',
-  RIV3: 'Rival 3',
-  RIV4: 'Rival 4',
-  RIV5: 'Rival 5',
+  ALA: US,
+  TAB: 'La Taberna S23',
+  LOS: 'LOS',                              // ⚠️ falta el nombre completo
+  LUK: 'Lukmi',
+  PAK: 'Paketinaikos Derradr',
+  PIN: 'Pinos F.C.',
+  TEI: 'Schalke Teinflo',
+  SER: 'Seres Vivos',
+  VIV: 'Vive Óptica F.C.',
+  INT: 'Integral de Imagen',
+  BRO: "Bronson's Box C.F.",
+  ATL: 'Atlético Dago',
+  AST: 'Aston Birras',
+  ALC: 'Alcoholcon',
+  ALP: 'Al Palo Manolo',
+  MAF: 'La Mafia del Balón F',
 };
 
-// jornada: [fecha, [ ['LOC-VIS', 'g-g' (opcional), 'goleadores,nuestros' (opcional)], … ] ]
+// jornada: [fecha, [ ['LOC-VIS', 'g-g' (opcional), 'goleadores,nuestros' (opcional), 'hh:mm'], … ] ]
 // Goleadores: ids de PLAYERS separados por comas. 'pp' = gol en propia del rival. 'id(p)' = de penalti.
-// ⚠️ DATOS DE EJEMPLO: pendientes del calendario real.
 const CALENDAR = {
-  1: ['2026-11-22', [['RIV1-AHB'], ['RIV2-RIV3'], ['RIV4-RIV5']]],
-  2: ['2026-11-29', [['RIV2-RIV4'], ['AHB-RIV3'], ['RIV5-RIV1']]],
-  3: ['2026-12-06', [['RIV3-RIV5'], ['RIV4-RIV1'], ['AHB-RIV2']]],
-  4: ['2026-12-13', [['RIV4-AHB'], ['RIV1-RIV3'], ['RIV2-RIV5']]],
-  5: ['2026-12-20', [['RIV5-RIV3'], ['AHB-RIV5'], ['RIV1-RIV2']]],
+  1:  ['2026-10-17', [['ALA-TAB', '2-2', '', '17:30']]],
+  2:  ['2026-10-24', [['LOS-ALA', '4-1', '', '18:30']]],
+  3:  ['2026-11-07', [['ALA-LUK', '1-8', '', '20:30']]],
+  4:  ['2026-11-14', [['PAK-ALA', '2-0', '', '19:30']]],
+  5:  ['2026-11-21', [['ALA-PIN', '2-3', '', '20:30']]],
+  6:  ['2026-11-28', [['TEI-ALA', '3-1', '', '18:30']]],
+  7:  ['2026-12-12', [['ALA-SER', '', '', '17:30']]],
+  8:  ['2026-12-19', [['VIV-ALA', '', '', '18:30']]],
+  9:  ['2027-01-09', [['ALA-INT', '', '', '19:30']]],
+  10: ['2027-01-16', [['BRO-ALA', '', '', '17:30']]],
+  11: ['2027-01-23', [['ALA-ATL', '', '', '19:30']]],
+  12: ['2027-01-30', [['AST-ALA', '', '', '17:30']]],
+  13: ['2027-02-06', [['ALA-ALC', '', '', '20:30']]],
+  14: ['2027-02-13', [['ALP-ALA', '', '', '19:30']]],
+  15: ['2027-02-20', [['ALA-MAF', '', '', '18:30']]],
 };
 
 // Plantilla. pos: POR, DEF, MED (medios/extremos), DEL.
 // pj/g/a/cs = estadísticas base (lo anterior a la app).
-// ⚠️ DATOS DE EJEMPLO: pendientes de la plantilla real.
+// ⚠️ Posiciones PROVISIONALES: pendientes de confirmar.
 const PLAYERS = [
-  { n: 1,  name: 'Portero Uno',  pos: 'POR', pj: 0, cs: 0 },
-  { n: 13, name: 'Portero Dos',  pos: 'POR', pj: 0, cs: 0 },
-  { n: 2,  name: 'Defensa Uno',  pos: 'DEF', pj: 0, g: 0, a: 0 },
-  { n: 4,  name: 'Defensa Dos',  pos: 'DEF', pj: 0, g: 0, a: 0 },
-  { n: 5,  name: 'Defensa Tres', pos: 'DEF', pj: 0, g: 0, a: 0 },
-  { n: 6,  name: 'Medio Uno',    pos: 'MED', pj: 0, g: 0, a: 0 },
-  { n: 8,  name: 'Medio Dos',    pos: 'MED', pj: 0, g: 0, a: 0 },
-  { n: 10, name: 'Medio Tres',   pos: 'MED', pj: 0, g: 0, a: 0 },
-  { n: 7,  name: 'Extremo Uno',  pos: 'MED', pj: 0, g: 0, a: 0 },
-  { n: 11, name: 'Extremo Dos',  pos: 'MED', pj: 0, g: 0, a: 0 },
-  { n: 9,  name: 'Delantero Uno',pos: 'DEL', pj: 0, g: 0, a: 0 },
-  { n: 19, name: 'Delantero Dos',pos: 'DEL', pj: 0, g: 0, a: 0 },
+  { n: 1,  name: 'Tomás Vila',        pos: 'POR', pj: 0, cs: 0 },
+  { n: 2,  name: 'Javier Checa',      pos: 'DEF', pj: 0, g: 0, a: 0 },
+  { n: 5,  name: 'Héctor Asensio',    pos: 'DEF', pj: 0, g: 0, a: 0 },
+  { n: 6,  name: 'Breyen Bedón',      pos: 'DEF', pj: 0, g: 0, a: 0 },
+  { n: 14, name: 'Mario Corral',      pos: 'DEF', pj: 0, g: 0, a: 0 },
+  { n: 18, name: 'Carlos Crespo',     pos: 'DEF', pj: 0, g: 0, a: 0 },
+  { n: 8,  name: 'Mateo Sánchez',     pos: 'MED', pj: 0, g: 0, a: 0 },
+  { n: 10, name: 'Alejandro Suárez',  pos: 'MED', pj: 0, g: 0, a: 0 },
+  { n: 11, name: 'Juan Sánchez',      pos: 'MED', pj: 0, g: 0, a: 0 },
+  { n: 17, name: 'Javier López',      pos: 'MED', pj: 0, g: 0, a: 0 },
+  { n: 34, name: 'Antonio Clavel',    pos: 'MED', pj: 0, g: 0, a: 0 },
+  { n: 55, name: 'Ismael Rodríguez',  pos: 'MED', pj: 0, g: 0, a: 0 },
+  { n: 67, name: 'Mario Clavel',      pos: 'MED', pj: 0, g: 0, a: 0 },
+  { n: 19, name: 'Samir Villa',       pos: 'DEL', pj: 0, g: 0, a: 0 },
+  { n: 22, name: 'Alejandro Samblas', pos: 'DEL', pj: 0, g: 0, a: 0 },
+  { n: 95, name: 'Miguel del Valle',  pos: 'DEL', pj: 0, g: 0, a: 0 },
+  { n: 99, name: 'Jaime Aguilar',     pos: 'DEL', pj: 0, g: 0, a: 0 },
 ];
 
 const MAX_CONV = 12;
-const CAPITAN = 'medio-tres';
-const EDITORES = ['medio-tres', 'defensa-uno'];
+const CAPITAN = '';                        // ⚠️ pendiente: id del capitán (p. ej. 'tomas-vila')
+const EDITORES = [];                       // ⚠️ pendiente: ids de quienes ponen resultados
 
 /* =====================================================================
    UTILIDADES
@@ -454,7 +482,9 @@ for (const j of JORNADAS) {
   const [day, list] = CALENDAR[j];
   list.forEach((m, k) => {
     const [home, away] = m[0].split('-');
-    const date = parseDay(day); date.setHours(PRIMERA_HORA + k, 0, 0, 0);
+    const date = parseDay(day);
+    if (m[3]) { const [hh, mi] = m[3].split(':').map(Number); date.setHours(hh, mi, 0, 0); }
+    else date.setHours(PRIMERA_HORA + k, 0, 0, 0);
     let cal = null;
     if (m[1]) {
       const [hg, ag] = m[1].split('-').map(Number);
@@ -881,6 +911,8 @@ function viewPartidos() {
       if (m.ours && !r && isEditor() && m.date.getTime() + DURACION_MIN * 60000 < Date.now()) out += `<span class="warn">Poner resultado</span>`;
       out += `</button>`;
     }
+  } else if (!CLASIFICACION_COMPLETA) {
+    out += `<section class="card"><h2>Clasificación</h2><div class="muted small">Todavía no están los partidos del resto de equipos de la ${h(LIGA)}, así que la tabla saldría mal. En cuanto se añadan, se calculará sola.</div></section>`;
   } else {
     const rows = standings();
     out += `<table class="cls"><thead><tr><th></th><th class="t">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>`;
