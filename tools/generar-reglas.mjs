@@ -8,7 +8,8 @@ const players = [...pick(/const PLAYERS = \[([\s\S]*?)\n\];/, 'PLAYERS').matchAl
 const editores = [...pick(/const EDITORES = \[([^\]]*)\]/, 'EDITORES').matchAll(/'([^']+)'/g)].map(m => m[1]);
 const max = pick(/const MAX_CONV = (\d+)/, 'MAX_CONV');
 const dominio = pick(/const DOMINIO = '([^']+)'/, 'DOMINIO');
-const maxPartidos = Math.max(...[...html.matchAll(/^\s*\d+: \['[^']+', \[(.*)\]\],?$/gm)].map(m => (m[1].match(/\['/g) || []).length));
+const CALENDAR = new Function(pick(/(const CALENDAR = \{[\s\S]*?\n\};)/, 'CALENDAR') + '\nreturn CALENDAR;')();
+const maxPartidos = Math.max(...Object.values(CALENDAR).map(j => j[1].length));
 for (const e of editores) if (!players.includes(e)) throw new Error('Editor que no está en la plantilla: ' + e);
 const q = a => a.map(x => `'${x}'`).join(', ');
 const rules = `rules_version = '2';

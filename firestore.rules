@@ -43,7 +43,7 @@ service cloud.firestore {
     }
     match /resultados/{partido} {
       allow read: if true;
-      allow create, update: if capitan() && partido.matches('J[0-9]{1,2}_[0-0]')
+      allow create, update: if capitan() && partido.matches('J[0-9]{1,2}_[0-7]')
         && request.resource.data.keys().hasOnly(['hg','ag','goles','por','actualizado'])
         && request.resource.data.hg is int && request.resource.data.hg >= 0 && request.resource.data.hg <= 30
         && request.resource.data.ag is int && request.resource.data.ag >= 0 && request.resource.data.ag <= 30

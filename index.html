@@ -418,7 +418,7 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '6';
+const APP_VERSION = '7';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -429,19 +429,13 @@ const LEMA = 'AKA: los penúltimos';
 const LIGA = 'Liga F-7 Velilla de San Antonio';
 const DOMINIO = 'hookahbillelam';          // correo interno: <id>@jugadores.hookahbillelam.app
 const PASS_PREFIX = 'ahb-';                // contraseña en Firebase: ahb-<código>
-const VENUE = 'Velilla de San Antonio · VE1';
+const VENUE = 'Velilla de San Antonio';    // + el campo de cada partido (VE1 / VE2)
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Campo de fútbol Velilla de San Antonio');
 const PRIMERA_HORA = 9;                    // solo si un partido no trae hora: 1º a las 9:00, 2º a las 10:00…
 const DURACION_MIN = 60;
-// La clasificación necesita los resultados de TODOS los partidos de cada jornada.
-// Mientras solo estén los nuestros, se muestra un aviso en vez de la tabla.
-const CLASIFICACION_COMPLETA = false;
-// Mientras tanto se enseña la clasificación oficial copiada de la web de la liga (actualízala a mano).
-const CLASIFICACION_OFICIAL = {
-  tras: 6,                                 // jornada
-  pts: { VIV: 18, INT: 15, LUK: 15, ALP: 13, ATL: 12, PIN: 12, SER: 10, TAB: 10,
-         ALC: 9, BRO: 6, LOS: 6, PAK: 6, TEI: 6, MAF: 3, ALA: 1, AST: 0 },
-};
+// La clasificación se calcula sola con los resultados de TODOS los partidos de la jornada.
+// Los editores tienen que poner también el marcador de los partidos de los demás equipos.
+const CLASIFICACION_COMPLETA = true;
 
 // Abreviatura → nombre
 const T = {
@@ -470,24 +464,132 @@ const KIT = {
   AST: '#8e1b3a', ALC: '#f1f1f1', ALP: '#e46aa3', MAF: '#8e2a8e',
 };
 
-// jornada: [fecha, [ ['LOC-VIS', 'g-g' (opcional), 'goleadores,nuestros' (opcional), 'hh:mm'], … ] ]
-// Goleadores: ids de PLAYERS separados por comas. 'pp' = gol en propia del rival. 'id(p)' = de penalti.
+// jornada: [fecha, [ ['LOC-VIS', 'g-g', 'goleadores,nuestros', 'hh:mm', 'campo'], … ] ]
+//  · resultado y goleadores, opcionales (si Firebase tiene resultado, manda sobre este)
+//  · goleadores: ids de PLAYERS separados por comas. 'pp' = gol en propia del rival. 'id(p)' = de penalti.
+//  · ⚠️ NO cambiar el orden de los partidos ya escritos (su posición es su id en Firebase).
+//    Los que falten se añaden AL FINAL de su jornada; en la app se ordenan solos por hora.
+//  · J11: faltan 3 partidos. J12–J15: solo está el nuestro.
 const CALENDAR = {
-  1:  ['2026-10-17', [['ALA-TAB', '2-2', '', '17:30']]],
-  2:  ['2026-10-24', [['LOS-ALA', '4-1', '', '18:30']]],
-  3:  ['2026-11-07', [['ALA-LUK', '1-8', '', '20:30']]],
-  4:  ['2026-11-14', [['PAK-ALA', '2-0', '', '19:30']]],
-  5:  ['2026-11-21', [['ALA-PIN', '2-3', '', '20:30']]],
-  6:  ['2026-11-28', [['TEI-ALA', '3-1', '', '18:30']]],
-  7:  ['2026-12-12', [['ALA-SER', '', '', '17:30']]],
-  8:  ['2026-12-19', [['VIV-ALA', '', '', '18:30']]],
-  9:  ['2027-01-09', [['ALA-INT', '', '', '19:30']]],
-  10: ['2027-01-16', [['BRO-ALA', '', '', '17:30']]],
-  11: ['2027-01-23', [['ALA-ATL', '', '', '19:30']]],
-  12: ['2027-01-30', [['AST-ALA', '', '', '17:30']]],
-  13: ['2027-02-06', [['ALA-ALC', '', '', '20:30']]],
-  14: ['2027-02-13', [['ALP-ALA', '', '', '19:30']]],
-  15: ['2027-02-20', [['ALA-MAF', '', '', '18:30']]],
+  1: ['2026-10-17', [
+    ['ALA-TAB', '2-2', '', '17:30', 'VE1'],
+    ['ALP-LOS', '3-2', '', '17:30', 'VE2'],
+    ['ALC-LUK', '3-4', '', '18:30', 'VE1'],
+    ['AST-PAK', '4-6', '', '18:30', 'VE2'],
+    ['ATL-PIN', '3-0', '', '19:30', 'VE1'],
+    ['BRO-TEI', '6-1', '', '19:30', 'VE2'],
+    ['INT-SER', '4-3', '', '20:30', 'VE1'],
+    ['MAF-VIV', '3-10', '', '20:30', 'VE2'],
+  ]],
+  2: ['2026-10-24', [
+    ['PAK-ALC', '2-3', '', '17:30', 'VE1'],
+    ['PIN-AST', '6-3', '', '17:30', 'VE2'],
+    ['LOS-ALA', '4-1', '', '18:30', 'VE1'],
+    ['TEI-ATL', '0-4', '', '18:30', 'VE2'],
+    ['LUK-ALP', '2-3', '', '19:30', 'VE2'],
+    ['SER-BRO', '2-1', '', '19:30', 'VE1'],
+    ['VIV-INT', '6-4', '', '20:30', 'VE1'],
+    ['TAB-MAF', '3-2', '', '20:30', 'VE2'],
+  ]],
+  3: ['2026-11-07', [
+    ['AST-TEI', '2-11', '', '17:30', 'VE2'],
+    ['ATL-SER', '6-2', '', '17:30', 'VE1'],
+    ['ALC-PIN', '4-1', '', '18:30', 'VE1'],
+    ['BRO-VIV', '1-4', '', '18:30', 'VE2'],
+    ['MAF-INT', '0-8', '', '19:30', 'VE1'],
+    ['TAB-LOS', '1-0', '', '19:30', 'VE2'],
+    ['ALA-LUK', '1-8', '', '20:30', 'VE1'],
+    ['ALP-PAK', '4-1', '', '20:30', 'VE2'],
+  ]],
+  4: ['2026-11-14', [
+    ['VIV-ATL', '4-1', '', '17:30', 'VE2'],
+    ['INT-BRO', '4-0', '', '17:30', 'VE1'],
+    ['PIN-ALP', '4-3', '', '18:30', 'VE2'],
+    ['SER-AST', '11-3', '', '18:30', 'VE1'],
+    ['PAK-ALA', '2-0', '', '19:30', 'VE1'],
+    ['LOS-MAF', '2-3', '', '19:30', 'VE2'],
+    ['TEI-ALC', '1-2', '', '20:30', 'VE1'],
+    ['LUK-TAB', '4-1', '', '20:30', 'VE2'],
+  ]],
+  5: ['2026-11-21', [
+    ['ALP-TEI', '5-2', '', '17:30', 'VE2'],
+    ['MAF-BRO', '1-3', '', '17:30', 'VE1'],
+    ['ATL-INT', '2-6', '', '18:30', 'VE1'],
+    ['TAB-PAK', '2-1', '', '18:30', 'VE2'],
+    ['ALC-SER', '1-3', '', '19:30', 'VE1'],
+    ['AST-VIV', '0-7', '', '19:30', 'VE2'],
+    ['ALA-PIN', '2-3', '', '20:30', 'VE1'],
+    ['LOS-LUK', '1-7', '', '20:30', 'VE2'],
+  ]],
+  6: ['2026-11-28', [
+    ['VIV-ALC', '5-1', '', '17:30', 'VE1'],
+    ['LUK-MAF', '6-0', '', '17:30', 'VE2'],
+    ['TEI-ALA', '3-1', '', '18:30', 'VE1'],
+    ['SER-ALP', '2-2', '', '18:30', 'VE2'],
+    ['INT-AST', '14-0', '', '19:30', 'VE2'],
+    ['PIN-TAB', '6-2', '', '19:30', 'VE1'],
+    ['BRO-ATL', '4-6', '', '20:30', 'VE1'],
+    ['PAK-LOS', '1-3', '', '20:30', 'VE2'],
+  ]],
+  7: ['2026-12-12', [
+    ['ALA-SER', '', '', '17:30', 'VE1'],
+    ['ALC-INT', '', '', '17:30', 'VE2'],
+    ['MAF-ATL', '', '', '18:30', 'VE1'],
+    ['TAB-TEI', '', '', '18:30', 'VE2'],
+    ['ALP-VIV', '', '', '19:30', 'VE2'],
+    ['LUK-PAK', '', '', '19:30', 'VE1'],
+    ['AST-BRO', '', '', '20:30', 'VE1'],
+    ['LOS-PIN', '', '', '20:30', 'VE2'],
+  ]],
+  8: ['2026-12-19', [
+    ['PAK-MAF', '', '', '17:30', 'VE1'],
+    ['SER-TAB', '', '', '17:30', 'VE2'],
+    ['VIV-ALA', '', '', '18:30', 'VE1'],
+    ['INT-ALP', '', '', '18:30', 'VE2'],
+    ['BRO-ALC', '', '', '19:30', 'VE1'],
+    ['TEI-LOS', '', '', '19:30', 'VE2'],
+    ['ATL-AST', '', '', '20:30', 'VE2'],
+    ['PIN-LUK', '', '', '20:30', 'VE1'],
+  ]],
+  9: ['2027-01-09', [
+    ['TAB-VIV', '', '', '17:30', 'VE1'],
+    ['LUK-TEI', '', '', '17:30', 'VE2'],
+    ['MAF-AST', '', '', '18:30', 'VE1'],
+    ['LOS-SER', '', '', '18:30', 'VE2'],
+    ['ALA-INT', '', '', '19:30', 'VE1'],
+    ['ALC-ATL', '', '', '19:30', 'VE2'],
+    ['ALP-BRO', '', '', '20:30', 'VE2'],
+    ['PAK-PIN', '', '', '20:30', 'VE1'],
+  ]],
+  10: ['2027-01-16', [
+    ['BRO-ALA', '', '', '17:30', 'VE1'],
+    ['ATL-ALP', '', '', '17:30', 'VE2'],
+    ['INT-TAB', '', '', '18:30', 'VE2'],
+    ['PIN-MAF', '', '', '18:30', 'VE1'],
+    ['VIV-LOS', '', '', '19:30', 'VE2'],
+    ['SER-LUK', '', '', '19:30', 'VE1'],
+    ['AST-ALC', '', '', '20:30', 'VE1'],
+    ['TEI-PAK', '', '', '20:30', 'VE2'],
+  ]],
+  11: ['2027-01-23', [
+    ['ALA-ATL', '', '', '19:30', 'VE1'],
+    ['LOS-INT', '', '', '17:30', 'VE1'],
+    ['PAK-SER', '', '', '17:30', 'VE2'],
+    ['TAB-BRO', '', '', '18:30', 'VE2'],
+    ['LUK-VIV', '', '', '18:30', 'VE1'],
+  ]],
+  12: ['2027-01-30', [
+    ['AST-ALA', '', '', '17:30', 'VE1'],
+  ]],
+  13: ['2027-02-06', [
+    ['ALA-ALC', '', '', '20:30', 'VE1'],
+  ]],
+  14: ['2027-02-13', [
+    ['ALP-ALA', '', '', '19:30', 'VE1'],
+  ]],
+  15: ['2027-02-20', [
+    ['ALA-MAF', '', '', '18:30', 'VE1'],
+  ]],
 };
 
 // Plantilla. pos: POR, DEF, MED (medios/extremos), DEL.
@@ -560,11 +662,12 @@ for (const j of JORNADAS) {
       });
       cal = { hg, ag, goles };
     }
-    MATCHES.push({ j, k, mid: `J${j}_${k}`, home, away, date, ours: home === US_ABBR || away === US_ABBR, cal });
+    MATCHES.push({ j, k, mid: `J${j}_${k}`, home, away, date, campo: m[4] || '', ours: home === US_ABBR || away === US_ABBR, cal });
   });
 }
 const OUR_MATCHES = MATCHES.filter(m => m.ours);
-const byJ = j => MATCHES.filter(m => m.j === j);
+const byJ = j => MATCHES.filter(m => m.j === j).sort((a, b) => a.date - b.date || a.campo.localeCompare(b.campo));
+const lugar = m => VENUE + (m.campo ? ' · ' + m.campo : '');
 
 function result(m) {               // Firebase manda sobre el calendario
   const r = S.res[m.mid];
@@ -893,7 +996,7 @@ function viewInicio() {
         <span class="pill">${home ? 'Local' : 'Visitante'}</span>
         <span><b>${fechaLarga(m.date)}</b></span>
         <span><b>${hora(m.date)} h</b></span>
-        <span>${h(VENUE)}</span>
+        <span>${h(lugar(m))}</span>
       </div>
       <div id="cd"></div>
       <div class="btnrow">
@@ -950,8 +1053,7 @@ function viewSeason() {
     return { k: a > b ? 'V' : a === b ? 'E' : 'D', m, a, b };
   }).slice(-5);
   let pos;
-  if (CLASIFICACION_COMPLETA) pos = standings().findIndex(t => t.ab === US_ABBR) + 1;
-  else pos = Object.keys(CLASIFICACION_OFICIAL.pts).indexOf(US_ABBR) + 1;
+  pos = standings().findIndex(t => t.ab === US_ABBR) + 1;
   return `<section class="card"><h2>Temporada <span class="tag">${played.length} jugados</span></h2>
     <div class="season">
       <div class="pos"><b>${pos ? pos + 'º' : '–'}</b><span>Puesto</span></div>
@@ -1041,13 +1143,6 @@ function viewPartidos() {
       if (m.ours && !r && isEditor() && m.date.getTime() + DURACION_MIN * 60000 < Date.now()) out += `<span class="warn">Poner resultado</span>`;
       out += `</button>`;
     }
-  } else if (!CLASIFICACION_COMPLETA) {
-    const of = CLASIFICACION_OFICIAL, abs = Object.keys(of.pts);   // el orden es el de la web
-    out += `<table class="cls"><thead><tr><th></th><th class="t">Equipo</th><th>Pts</th></tr></thead><tbody>`;
-    abs.forEach((ab, i) => {
-      out += `<tr class="${ab === US_ABBR ? 'us' : ''}"><td class="pos">${i + 1}</td><td class="t">${h(T[ab] || ab)}</td><td class="pts">${of.pts[ab]}</td></tr>`;
-    });
-    out += `</tbody></table><p class="muted small">Clasificación oficial de la ${h(LIGA)} tras la jornada ${of.tras}.</p>`;
   } else {
     const rows = standings();
     out += `<table class="cls"><thead><tr><th></th><th class="t">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>`;
@@ -1113,7 +1208,7 @@ function sheetPlayer(id) {
 
 function sheetMatch(mid) {
   const m = MATCHES.find(x => x.mid === mid), r = result(m);
-  let out = `<div class="mf-head">Jornada ${m.j} · <span>${fechaLarga(m.date)}</span> · ${hora(m.date)} h</div>
+  let out = `<div class="mf-head">Jornada ${m.j} · <span>${fechaLarga(m.date)}</span> · ${hora(m.date)} h${m.campo ? ' · ' + m.campo : ''}</div>
     <div class="mf-score"><div class="tn ${m.home === US_ABBR ? 'us' : ''}">${h(T[m.home] || m.home)}</div>
     <div class="sc ${r ? '' : 'time'}">${r ? `${r.hg} - ${r.ag}` : hora(m.date)}</div>
     <div class="tn ${m.away === US_ABBR ? 'us' : ''}">${h(T[m.away] || m.away)}</div></div>`;
@@ -1278,7 +1373,7 @@ function downloadIcs(mid) {
   const esc = s => s.replace(/[,;\\]/g, c => '\\' + c);
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AHB//Convocatoria//ES', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
     `UID:${mid}-${slug(US)}@ahb`, `DTSTAMP:${stamp}`, `DTSTART:${f(m.date)}`, `DTEND:${f(end)}`,
-    `SUMMARY:${esc(`J${m.j}: ${T[m.home]} - ${T[m.away]}`)}`, `LOCATION:${esc(VENUE)}`,
+    `SUMMARY:${esc(`J${m.j}: ${T[m.home]} - ${T[m.away]}`)}`, `LOCATION:${esc(lugar(m))}`,
     'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Partido', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
