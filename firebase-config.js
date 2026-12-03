@@ -1,17 +1,11 @@
-// Pega aquí la configuración de tu proyecto de Firebase
+// Configuración del proyecto de Firebase "hooka-fc".
 // (Configuración del proyecto → General → Tus apps → </>).
-// Estos datos no son secretos.
-//
-// Mientras esté a null, la app funciona en "modo prueba local":
-// todo se guarda solo en el móvil que la abre.
-//
-// Ejemplo:
-// window.FIREBASE_CONFIG = {
-//   apiKey: "…",
-//   authDomain: "…",
-//   projectId: "…",
-//   storageBucket: "…",
-//   messagingSenderId: "…",
-//   appId: "…"
-// };
-window.FIREBASE_CONFIG = null;
+// Estos datos no son secretos: la seguridad la ponen las reglas de Firestore.
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBD25eGHqqfar_m8KhHBurt4eWvWIpPbzM",
+  authDomain: "hooka-fc.firebaseapp.com",
+  projectId: "hooka-fc",
+  storageBucket: "hooka-fc.firebasestorage.app",
+  messagingSenderId: "1072626164297",
+  appId: "1:1072626164297:web:b449abf985af6c6e075598"
+};
