@@ -1,0 +1,22 @@
+{
+ "fuente": "http://www.ligasfutbol7madrid.com/mod/soccer/situation.aspx?itm=15770",
+ "actualizado": "2026-12-03T15:06:23.265Z",
+ "partidos": {
+  "J5:ALA-PIN": [2,3],
+  "J5:ALC-SER": [1,3],
+  "J5:ALP-TEI": [5,2],
+  "J5:AST-VIV": [0,7],
+  "J5:ATL-INT": [2,6],
+  "J5:LOS-LUK": [1,7],
+  "J5:MAF-BRO": [1,3],
+  "J5:TAB-PAK": [2,1],
+  "J6:BRO-ATL": [4,6],
+  "J6:INT-AST": [14,0],
+  "J6:LUK-MAF": [6,0],
+  "J6:PAK-LOS": [1,3],
+  "J6:PIN-TAB": [6,2],
+  "J6:SER-ALP": [2,2],
+  "J6:TEI-ALA": [3,1],
+  "J6:VIV-ALC": [5,1]
+ }
+}
