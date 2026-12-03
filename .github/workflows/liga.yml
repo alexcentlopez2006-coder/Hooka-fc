@@ -1,22 +1,41 @@
 name: Resultados de la liga
+# Lee los marcadores de la web de la liga y los guarda en la rama liga-datos (liga/resultados.json).
+# La app los lee de ahí. Se puede lanzar a mano desde la pestaña Actions → "Run workflow".
 on:
   workflow_dispatch:
   push:
-    branches: [claude/stoic-curie-ww9gpj]
-    paths: ['.github/workflows/liga.yml', 'tools/descargar-liga.mjs']
+    branches: [claude/stoic-curie-ww9gpj, main]
+    paths: ['.github/workflows/liga.yml', 'tools/actualizar-liga.mjs']
+  schedule:
+    - cron: '23 19-23 * * 6'    # sábados de 20:00 a 00:00 (hora de Madrid en invierno), cada hora
+    - cron: '23 */2 * * 0,1'    # domingos y lunes, cada 2 horas
+    - cron: '23 9 * * 2-5'      # de martes a viernes, una vez al día
 permissions:
   contents: write
+concurrency:
+  group: liga
+  cancel-in-progress: false
 jobs:
-  descargar:
+  actualizar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/descargar-liga.mjs
-      - name: Guardar
+      - name: Preparar la rama de datos
         run: |
           git config user.name "liga-bot"
           git config user.email "liga-bot@users.noreply.github.com"
-          git add liga
-          git diff --cached --quiet || (git commit -m "Página de la liga descargada" && git push)
+          if git ls-remote --exit-code --heads origin liga-datos >/dev/null; then
+            git fetch -q origin liga-datos
+            git worktree add -B liga-datos datos origin/liga-datos
+          else
+            git worktree add --orphan -b liga-datos datos
+          fi
+      - name: Leer la web de la liga
+        run: node tools/actualizar-liga.mjs datos/liga/resultados.json datos/liga/resultados.json
+      - name: Guardar si hay cambios
+        run: |
+          cd datos
+          git add liga/resultados.json
+          git diff --cached --quiet && echo "Sin cambios" || (git commit -qm "Resultados de la liga actualizados" && git push -q origin liga-datos)

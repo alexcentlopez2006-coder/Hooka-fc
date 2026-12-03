@@ -364,6 +364,7 @@ table.cls{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
 
 /* Editor */
 .stepper{display:flex;align-items:center;justify-content:center;gap:12px}
+.stepper button:disabled{opacity:.3}
 .stepper button{width:42px;height:42px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:24px;line-height:1}
 .stepper b{font-family:'Oswald';font-size:36px;min-width:36px;text-align:center}
 .ed-score{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
@@ -447,7 +448,7 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '12';
+const APP_VERSION = '13';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -465,6 +466,8 @@ const DURACION_MIN = 60;
 // La clasificación se calcula sola con los resultados de TODOS los partidos de la jornada.
 // Los editores tienen que poner también el marcador de los partidos de los demás equipos.
 const CLASIFICACION_COMPLETA = true;
+// Marcadores oficiales que el robot de GitHub copia de la web de la liga (mandan sobre todo lo demás)
+const LIGA_JSON = 'https://raw.githubusercontent.com/alexcentlopez2006-coder/Hooka-fc/liga-datos/liga/resultados.json';
 
 // Abreviatura → nombre
 const T = {
@@ -730,10 +733,28 @@ const OUR_MATCHES = MATCHES.filter(m => m.ours);
 const byJ = j => MATCHES.filter(m => m.j === j).sort((a, b) => a.date - b.date || a.campo.localeCompare(b.campo));
 const lugar = m => VENUE + (m.campo ? ' · ' + m.campo : '');
 
-function result(m) {               // Firebase manda sobre el calendario
-  const r = S.res[m.mid];
-  if (r) return { hg: r.hg, ag: r.ag, goles: Array.isArray(r.goles) ? r.goles : [] };
+// Marcador: web oficial de la liga > editores (Firebase) > calendario.
+// Goleadores: editores (Firebase) > calendario.
+function result(m) {
+  const r = S.res[m.mid], of = S.liga[`J${m.j}:${m.home}-${m.away}`];
+  const goles = r && Array.isArray(r.goles) ? r.goles : (m.cal ? m.cal.goles : []);
+  if (Array.isArray(of)) return { hg: of[0], ag: of[1], goles, oficial: true };
+  if (r) return { hg: r.hg, ag: r.ag, goles };
   return m.cal;
+}
+// Partido nuestro ya jugado al que le falta el resultado o algún goleador
+function faltaAlgo(m) {
+  if (!matchEnded(m)) return false;
+  const r = result(m);
+  return !r || r.goles.length < ourGoals(m, r);
+}
+async function cargarLiga() {
+  try {
+    const r = await fetch(LIGA_JSON + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && d.partidos && JSON.stringify(d.partidos) !== JSON.stringify(S.liga)) { S.liga = d.partidos; render(); }
+  } catch { /* sin conexión o aún no hay datos */ }
 }
 function usSide(m) { return m.home === US_ABBR ? 'h' : 'a'; }
 function ourGoals(m, r) { return usSide(m) === 'h' ? r.hg : r.ag; }
@@ -802,7 +823,7 @@ function standings() {
    ESTADO
    ===================================================================== */
 const S = {
-  user: null, conv: {}, res: {}, ajustes: {}, registrados: {}, mvp: {},
+  user: null, conv: {}, res: {}, ajustes: {}, registrados: {}, mvp: {}, liga: {},
   tab: 'inicio', ptab: 'partidos', jornada: null,
   forceOpen: false, pending: null, busy: false,
   sheet: null, cc: null,
@@ -1045,10 +1066,10 @@ function viewInicio() {
   let out = '';
   // Aviso a editores: partido nuestro jugado y sin resultado
   if (isEditor()) {
-    const pend = OUR_MATCHES.filter(x => x.date.getTime() + DURACION_MIN * 60000 < Date.now() && !result(x));
+    const pend = OUR_MATCHES.filter(faltaAlgo);
     if (pend.length) {
       const x = pend[pend.length - 1];
-      out += `<button class="edit-banner" data-edit="${x.mid}">${I.pen} Poner resultado · J${x.j} ${h(T[x.home])} – ${h(T[x.away])}</button>`;
+      out += `<button class="edit-banner" data-edit="${x.mid}">${I.pen} ${result(x) ? 'Poner goleadores' : 'Poner resultado'} · J${x.j} ${h(T[x.home])} – ${h(T[x.away])}</button>`;
     }
   }
   if (!m) {
@@ -1292,7 +1313,7 @@ function viewPartidos() {
           <div class="tn ${m.away === US_ABBR ? 'us' : ''} ${aw ? 'w' : ''}">${h(T[m.away] || m.away)}</div>
         </div>`;
       if (m.ours && r && r.goles.length) out += `<div class="mscorers">⚽ ${scorersLine(r)}</div>`;
-      if (m.ours && !r && isEditor() && m.date.getTime() + DURACION_MIN * 60000 < Date.now()) out += `<span class="warn">Poner resultado</span>`;
+      if (m.ours && isEditor() && faltaAlgo(m)) out += `<span class="warn">${r ? 'Poner goleadores' : 'Poner resultado'}</span>`;
       out += `</button>`;
     }
   } else {
@@ -1379,8 +1400,10 @@ function sheetMatch(mid) {
   } else if (!r) {
     out += `<div class="muted small" style="text-align:center">Aún no se ha jugado.</div>`;
   }
-  if (isEditor()) {
-    out += `<div class="actions"><button class="btn gold" data-edit="${mid}">${I.pen} ${r ? 'Editar resultado' : 'Poner resultado'}</button></div>`;
+  if (r && r.oficial) out += `<div class="muted small" style="text-align:center;margin-top:12px">Marcador oficial de la web de la liga</div>`;
+  if (isEditor() && (m.ours || !(r && r.oficial))) {
+    const lbl = !r ? 'Poner resultado' : r.oficial ? (m.ours && faltaAlgo(m) ? 'Poner goleadores' : 'Editar goleadores') : 'Editar resultado';
+    out += `<div class="actions"><button class="btn gold" data-edit="${mid}">${I.pen} ${lbl}</button></div>`;
   }
   return out;
 }
@@ -1388,7 +1411,7 @@ function sheetMatch(mid) {
 /* --- Editor de resultado --- */
 function startEditResult(mid) {
   const m = MATCHES.find(x => x.mid === mid), r = result(m);
-  const s = { type: 'editResult', edit: true, mid, hg: r ? r.hg : 0, ag: r ? r.ag : 0, goles: r ? r.goles.map(g => ({ ...g })) : [] };
+  const s = { type: 'editResult', edit: true, mid, hg: r ? r.hg : 0, ag: r ? r.ag : 0, goles: r ? r.goles.map(g => ({ ...g })) : [], oficial: !!(r && r.oficial) };
   syncGoals(s, m);
   openSheet(s);
 }
@@ -1405,9 +1428,9 @@ function sheetEditResult(s) {
   let out = `<h2 class="ttl" style="margin:0 0 4px;font-size:22px">Resultado · J${m.j}</h2>
     <div class="muted small">${h(T[m.home])} – ${h(T[m.away])}</div>
     <div class="ed-score">
-      <div><div class="tn">${h(T[m.home])}</div><div class="stepper"><button data-sc="hg:-1">−</button><b>${s.hg}</b><button data-sc="hg:1">+</button></div></div>
-      <div><div class="tn">${h(T[m.away])}</div><div class="stepper"><button data-sc="ag:-1">−</button><b>${s.ag}</b><button data-sc="ag:1">+</button></div></div>
-    </div>`;
+      <div><div class="tn">${h(T[m.home])}</div><div class="stepper"><button data-sc="hg:-1" ${s.oficial ? 'disabled' : ''}>−</button><b>${s.hg}</b><button data-sc="hg:1" ${s.oficial ? 'disabled' : ''}>+</button></div></div>
+      <div><div class="tn">${h(T[m.away])}</div><div class="stepper"><button data-sc="ag:-1" ${s.oficial ? 'disabled' : ''}>−</button><b>${s.ag}</b><button data-sc="ag:1" ${s.oficial ? 'disabled' : ''}>+</button></div></div>
+    </div>${s.oficial ? '<div class="muted small" style="text-align:center">El marcador viene de la web de la liga. Solo falta apuntar los goleadores.</div>' : ''}`;
   if (m.ours) {
     if (!s.goles.length) out += `<div class="muted small" style="text-align:center">Sin goles nuestros.</div>`;
     s.goles.forEach((g, i) => {
@@ -1570,7 +1593,7 @@ document.addEventListener('click', async e => {
   if (d.pick) { S.cc.pick = d.pick; S.cc.open = false; S.cc.err = ''; renderLogin(); return; }
   if (t.id === 'doLogin') return doLogin();
   // editor resultado
-  if (d.sc && S.sheet && S.sheet.type === 'editResult') {
+  if (d.sc && S.sheet && S.sheet.type === 'editResult' && !S.sheet.oficial) {
     const [k, v] = d.sc.split(':'); S.sheet[k] = Math.max(0, Math.min(30, S.sheet[k] + Number(v)));
     syncGoals(S.sheet, MATCHES.find(x => x.mid === S.sheet.mid)); renderSheet(); return;
   }
@@ -1649,7 +1672,9 @@ DB.init(
   }
 ).catch(e => { console.error(e); toast('No se ha podido conectar'); });
 checkUpdate();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); render(); } });
+cargarLiga();
+setInterval(cargarLiga, 10 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); cargarLiga(); render(); } });
 </script>
 </body>
 </html>
