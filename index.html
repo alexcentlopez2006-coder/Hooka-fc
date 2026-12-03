@@ -447,7 +447,7 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '11';
+const APP_VERSION = '12';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -495,12 +495,13 @@ const KIT = {
 
 // jornada: [fecha, [ ['LOC-VIS', 'g-g', 'goleadores,nuestros', 'hh:mm', 'campo'], … ] ]
 //  · resultado y goleadores, opcionales (si Firebase tiene resultado, manda sobre este)
-//  · goleadores: ids de PLAYERS separados por comas. 'pp' = gol en propia del rival. 'id(p)' = de penalti.
+//  · goleadores: ids de PLAYERS separados por comas. 'goleador+asistente' si hubo asistencia.
+//    'pp' = gol en propia del rival. 'id(p)' = de penalti.
 //  · ⚠️ NO cambiar el orden de los partidos ya escritos (su posición es su id en Firebase).
 //    Los que falten se añaden AL FINAL de su jornada; en la app se ordenan solos por hora.
 const CALENDAR = {
   1: ['2026-10-17', [
-    ['ALA-TAB', '2-2', '', '17:30', 'VE1'],
+    ['ALA-TAB', '2-2', 'javier-lopez,ismael-rodriguez', '17:30', 'VE1'],
     ['ALP-LOS', '3-2', '', '17:30', 'VE2'],
     ['ALC-LUK', '3-4', '', '18:30', 'VE1'],
     ['AST-PAK', '4-6', '', '18:30', 'VE2'],
@@ -512,7 +513,7 @@ const CALENDAR = {
   2: ['2026-10-24', [
     ['PAK-ALC', '2-3', '', '17:30', 'VE1'],
     ['PIN-AST', '6-3', '', '17:30', 'VE2'],
-    ['LOS-ALA', '4-1', '', '18:30', 'VE1'],
+    ['LOS-ALA', '4-1', 'samir-villa+javier-lopez', '18:30', 'VE1'],
     ['TEI-ATL', '0-4', '', '18:30', 'VE2'],
     ['LUK-ALP', '2-3', '', '19:30', 'VE2'],
     ['SER-BRO', '2-1', '', '19:30', 'VE1'],
@@ -526,7 +527,7 @@ const CALENDAR = {
     ['BRO-VIV', '1-4', '', '18:30', 'VE2'],
     ['MAF-INT', '0-8', '', '19:30', 'VE1'],
     ['TAB-LOS', '1-0', '', '19:30', 'VE2'],
-    ['ALA-LUK', '1-8', '', '20:30', 'VE1'],
+    ['ALA-LUK', '1-8', 'mateo-sanchez', '20:30', 'VE1'],
     ['ALP-PAK', '4-1', '', '20:30', 'VE2'],
   ]],
   4: ['2026-11-14', [
@@ -546,13 +547,13 @@ const CALENDAR = {
     ['TAB-PAK', '2-1', '', '18:30', 'VE2'],
     ['ALC-SER', '1-3', '', '19:30', 'VE1'],
     ['AST-VIV', '0-7', '', '19:30', 'VE2'],
-    ['ALA-PIN', '2-3', '', '20:30', 'VE1'],
+    ['ALA-PIN', '2-3', 'javier-lopez+javier-checa,juan-sanchez+hector-asensio', '20:30', 'VE1'],
     ['LOS-LUK', '1-7', '', '20:30', 'VE2'],
   ]],
   6: ['2026-11-28', [
     ['VIV-ALC', '5-1', '', '17:30', 'VE1'],
     ['LUK-MAF', '6-0', '', '17:30', 'VE2'],
-    ['TEI-ALA', '3-1', '', '18:30', 'VE1'],
+    ['TEI-ALA', '3-1', 'hector-asensio+mateo-sanchez', '18:30', 'VE1'],
     ['SER-ALP', '2-2', '', '18:30', 'VE2'],
     ['INT-AST', '14-0', '', '19:30', 'VE2'],
     ['PIN-TAB', '6-2', '', '19:30', 'VE1'],
@@ -716,8 +717,9 @@ for (const j of JORNADAS) {
     if (m[1]) {
       const [hg, ag] = m[1].split('-').map(Number);
       const goles = (m[2] || '').split(',').map(s => s.trim()).filter(Boolean).map(s => {
-        const pen = /\(p\)$/.test(s);
-        return { autor: s.replace(/\(p\)$/, ''), asist: '', pen };
+        const [a, asist = ''] = s.split('+').map(x => x.trim());
+        const pen = /\(p\)$/.test(a);
+        return { autor: a.replace(/\(p\)$/, ''), asist: pen ? '' : asist, pen };
       });
       cal = { hg, ag, goles };
     }
