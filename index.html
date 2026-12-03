@@ -293,6 +293,29 @@ table.cls{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
 .mvp-cdl{text-align:center;font-family:'Oswald';text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:var(--tan);margin-top:6px}
 .mvp-cd.open .mvp-cdl{color:var(--gold)}
 .mvp-cd.open .cd b{color:var(--gold)}
+/* volutas de humo de cachimba dentro de las tarjetas */
+.fx{overflow:hidden}
+.fx > :not(.wisps){position:relative;z-index:1}
+.fx::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 100% at 85% 100%,rgba(210,218,235,.07),transparent 70%),radial-gradient(50% 90% at 10% 100%,rgba(210,218,235,.05),transparent 70%)}
+.wisps{position:absolute;inset:0;pointer-events:none;z-index:0}
+.wisps i{position:absolute;bottom:-50px;width:100px;height:100px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(222,228,240,.24),rgba(222,228,240,0) 70%);filter:blur(9px);animation:wisp 15s linear infinite}
+.wisps i:nth-child(1){right:6%}
+.wisps i:nth-child(2){right:24%;width:80px;height:80px;animation-delay:3.7s}
+.wisps i:nth-child(3){left:4%;animation-delay:7.5s}
+.wisps i:nth-child(4){left:28%;width:70px;height:70px;animation-delay:11.2s}
+@keyframes wisp{0%{transform:translate(0,0) scale(.6);opacity:0}18%{opacity:1}
+  55%{transform:translate(-28px,-120px) scale(1.6)}100%{transform:translate(14px,-250px) scale(2.5);opacity:0}}
+.curl{position:absolute;display:block;pointer-events:none}
+.curl svg{width:100%;height:100%;stroke:rgba(226,232,244,.3);filter:blur(2px)}
+.curl.c1{right:-6px;bottom:-10px;width:110px;height:200px;animation:curl 9s ease-in-out infinite}
+.curl.c2{left:-18px;top:30px;width:80px;height:150px;transform:scaleX(-1) rotate(8deg);opacity:.7;animation:curl2 11s ease-in-out infinite}
+@keyframes curl{0%,100%{transform:translateY(0) skewX(0);opacity:.9}50%{transform:translateY(-10px) skewX(-6deg);opacity:.55}}
+@keyframes curl2{0%,100%{transform:scaleX(-1) rotate(8deg) translateY(0);opacity:.7}50%{transform:scaleX(-1) rotate(4deg) translateY(-8px);opacity:.4}}
+.conv-cd{margin:0 0 8px}.conv-cd .cd{margin:6px 0 4px}
+.conv-cd.open .mvp-cdl{color:#7fd38a}.conv-cd.open .cd b{color:#7fd38a}
+@media (prefers-reduced-motion:reduce){.wisps{display:none}}
 .mvp-sep{margin:16px 0 6px;text-align:center;font-family:'Oswald';text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--tan)}
 .mvp-win{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .mvp-w{display:flex;flex-direction:column;align-items:center;max-width:150px}
@@ -447,13 +470,13 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 <div class="center-card" id="cc"></div>
 <div class="toast" id="toast"></div>
 
-<script src="firebase-config.js?v=17"></script>
+<script src="firebase-config.js?v=18"></script>
 <script>
 'use strict';
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '17';
+const APP_VERSION = '18';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -1116,7 +1139,7 @@ function viewInicio() {
   } else {
     const home = m.home === US_ABBR, rival = home ? m.away : m.home;
     const badge = ab => ab === US_ABBR ? `<img class="badge-us" src="escudo.png" alt="">` : `<div class="badge-kit">${rivalKit(ab)}</div>`;
-    out += `<section class="card match-card">
+    out += `<section class="card match-card fx">${WISPS}
       <h2>Próximo partido <span class="tag">Jornada ${m.j}</span></h2>
       <div class="poster">
         <div class="side">${badge(m.home)}<div class="nm-team ${home ? 'us' : ''}">${h(T[m.home] || m.home)}</div></div>
@@ -1144,6 +1167,8 @@ function viewInicio() {
   return out;
 }
 
+const CURL = '<svg viewBox="0 0 120 220" fill="none" stroke-linecap="round"><path d="M70 215C40 190 92 168 66 140S28 104 58 78 88 40 60 8" stroke-width="9"/><path d="M50 215C30 196 70 176 48 152S20 120 44 98" stroke-width="5"/><path d="M84 200c14-22-6-36 8-58s28-30 14-56" stroke-width="4"/></svg>';
+const WISPS = `<div class="wisps" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="curl c1">${CURL}</b><b class="curl c2">${CURL}</b></div>`;
 function viewConv(m) {
   const st = convState(m);
   const c = conv(m.j);
@@ -1152,10 +1177,15 @@ function viewConv(m) {
   const full = c.si.length >= MAX_CONV;
   const siDis = !st.open || (full && !imIn);
   const noDis = !st.open;
-  let out = `<section class="card" id="conv">
+  let out = `<section class="card fx" id="conv">${WISPS}
     <h2>Convocatoria <span class="tag">${c.si.length}/${MAX_CONV}</span></h2>`;
   if (!st.open) out += `<div class="notice">${I.lock} ${h(st.msg)}</div>`;
   else if (full && !imIn) out += `<div class="notice">Convocatoria completa (${MAX_CONV}/${MAX_CONV})</div>`;
+  if (m && Date.now() < m.date.getTime()) {      // cuenta atrás: se abre en / se cierra en
+    const o = opensAt(m).getTime();
+    if (st.open) out += `<div id="convcd" class="mvp-cd conv-cd open" data-t="${m.date.getTime()}" data-l="Se cierra en"></div>`;
+    else if (Date.now() < o) out += `<div id="convcd" class="mvp-cd conv-cd" data-t="${o}" data-l="Se abre en"></div>`;
+  }
   out += `<div class="conv-btns">
       <button class="big si ${imIn ? 'sel' : ''} ${Date.now() < (S.flashUntil || 0) ? 'flash' : ''}" id="btnSi" ${siDis ? 'disabled' : ''}>${imIn ? I.check + ' Apuntado' : 'Me apunto'}</button>
       <button class="big no ${imOut ? 'sel' : ''}" id="btnNo" ${noDis ? 'disabled' : ''}>No puedo ir</button>
@@ -1224,7 +1254,7 @@ function mvpCount(id) {                 // veces que ha sido MVP (votaciones ya 
 }
 function viewMvp() {
   const open = mvpVoting();
-  let out = `<section class="card mvp-card"><h2>${I.crown} MVP <span class="tag">${open ? 'Votación abierta' : ''}</span></h2>`;
+  let out = `<section class="card mvp-card fx">${WISPS}<h2>${I.crown} MVP <span class="tag">${open ? 'Votación abierta' : ''}</span></h2>`;
   if (!open) {                          // cuenta atrás hasta que se abra la próxima votación
     const nx = OUR_MATCHES.find(m => !matchEnded(m));
     if (nx) {
@@ -1305,8 +1335,9 @@ function tick() {
     if (!m) el.innerHTML = '';
     else { const ms = m.date - Date.now(); el.innerHTML = ms <= 0 ? `<div class="cd-live">¡En juego!</div>` : cdBoxes(ms); }
   }
-  const mc = document.getElementById('mvpcd');
-  if (mc) {
+  for (const id of ['convcd', 'mvpcd']) {
+    const mc = document.getElementById(id);
+    if (!mc) continue;
     const ms = Number(mc.dataset.t) - Date.now();
     if (ms <= 0) { if (!S.sheet && !S.cc) render(); return; }   // se abre o se cierra: cambia la tarjeta
     mc.innerHTML = `<div class="mvp-cdl">${mc.dataset.l}</div>${cdBoxes(ms)}`;
