@@ -1,0 +1,7 @@
+situation 200 text/html; charset=utf-8 361974
+extra-1 200 219974 http://www.ligasfutbol7madrid.com/mod/soccer/calendar.aspx
+extra-2 200 219974 http://www.ligasfutbol7madrid.com/mod/soccer/calendar.aspx
+extra-3 200 1380 http://www.ligasfutbol7madrid.com/mod/soccer/calendarpopup.aspx?itd=12/12/2026
+extra-4 200 1380 http://www.ligasfutbol7madrid.com/mod/soccer/calendarpopup.aspx?itd=19/12/2026
+extra-5 200 1380 http://www.ligasfutbol7madrid.com/mod/soccer/calendarpopup.aspx?itd=09/01/2027
+extra-6 200 1380 http://www.ligasfutbol7madrid.com/mod/soccer/calendarpopup.aspx?itd=16/01/2027
