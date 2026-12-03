@@ -1,0 +1,22 @@
+name: Resultados de la liga
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/stoic-curie-ww9gpj]
+    paths: ['.github/workflows/liga.yml', 'tools/descargar-liga.mjs']
+permissions:
+  contents: write
+jobs:
+  descargar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/descargar-liga.mjs
+      - name: Guardar
+        run: |
+          git config user.name "liga-bot"
+          git config user.email "liga-bot@users.noreply.github.com"
+          git add liga
+          git diff --cached --quiet || (git commit -m "Página de la liga descargada" && git push)
