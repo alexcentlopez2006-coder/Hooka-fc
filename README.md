@@ -1,7 +1,7 @@
 # Al Hookah Billelam · App del equipo
 
 App web (un solo `index.html`) para el equipo de fútbol 7 **Al Hookah Billelam**:
-próximo partido, convocatoria (máx. 12), partidos y clasificación, plantilla y estadísticas.
+próximo partido, convocatoria (máx. 16), partidos y clasificación, plantilla y estadísticas.
 
 - **Datos del equipo** (calendario, plantilla, capitán, editores, campo): al principio del `<script>` de `index.html`.
 - **Subir `APP_VERSION`** en cada cambio (los móviles se autoactualizan con ella).

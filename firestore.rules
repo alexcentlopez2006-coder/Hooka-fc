@@ -12,7 +12,7 @@ service cloud.firestore {
     function capitan() { return logueado() && me() in ['samir-villa', 'antonio-clavel', 'miguel-del-valle']; }
     function formaValida(d) {
       return d.keys().hasOnly(['si','no','actualizado']) && d.si is list && d.no is list
-        && d.si.size() <= 12 && d.si.toSet().intersection(d.no.toSet()).size() == 0;
+        && d.si.size() <= 16 && d.si.toSet().intersection(d.no.toSet()).size() == 0;
     }
     function soloMiVoto(antes, despues) {
       return despues.si.toSet().difference(antes.si.toSet()).hasOnly([me()])
