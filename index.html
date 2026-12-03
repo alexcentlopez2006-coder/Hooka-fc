@@ -447,13 +447,13 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 <div class="center-card" id="cc"></div>
 <div class="toast" id="toast"></div>
 
-<script src="firebase-config.js?v=15"></script>
+<script src="firebase-config.js?v=16"></script>
 <script>
 'use strict';
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '15';
+const APP_VERSION = '16';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -826,7 +826,30 @@ function standings() {
       if (gf > gc) { t.g++; t.pts += 3; } else if (gf === gc) { t.e++; t.pts += 1; } else t.p++;
     }
   }
-  return Object.values(tab).sort((a, b) => b.pts - a.pts || (b.gf - b.gc) - (a.gf - a.gc) || b.gf - a.gf || (T[a.ab] || a.ab).localeCompare(T[b.ab] || b.ab));
+  // Desempate como la liga: a igualdad de puntos manda el enfrentamiento directo
+  // entre los empatados (puntos, luego diferencia de goles, luego goles a favor
+  // en esos partidos); después la diferencia de goles general y los goles a favor.
+  const general = (a, b) => (b.gf - b.gc) - (a.gf - a.gc) || b.gf - a.gf || (T[a.ab] || a.ab).localeCompare(T[b.ab] || b.ab);
+  const grupos = {};
+  for (const t of Object.values(tab)) (grupos[t.pts] = grupos[t.pts] || []).push(t);
+  const out = [];
+  for (const pts of Object.keys(grupos).map(Number).sort((a, b) => b - a)) {
+    const g = grupos[pts];
+    if (g.length > 1) {
+      const set = new Set(g.map(t => t.ab)), mini = {};
+      for (const t of g) mini[t.ab] = { pts: 0, dg: 0, gf: 0 };
+      for (const m of MATCHES) {
+        if (!set.has(m.home) || !set.has(m.away)) continue;
+        const r = result(m); if (!r) continue;
+        for (const [me, gf, gc] of [[m.home, r.hg, r.ag], [m.away, r.ag, r.hg]]) {
+          mini[me].dg += gf - gc; mini[me].gf += gf; mini[me].pts += gf > gc ? 3 : gf === gc ? 1 : 0;
+        }
+      }
+      g.sort((a, b) => mini[b.ab].pts - mini[a.ab].pts || mini[b.ab].dg - mini[a.ab].dg || mini[b.ab].gf - mini[a.ab].gf || general(a, b));
+    }
+    out.push(...g);
+  }
+  return out;
 }
 
 /* =====================================================================
