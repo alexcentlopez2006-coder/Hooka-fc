@@ -241,6 +241,28 @@ header.top::after{ /* textura de tejido sobre las bandas azules */
 .jhead{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px}
 .jhead .ttl{font-size:20px}
 .match{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+/* humo de cachimba en nuestro partido (lista de la jornada y marcador de la ficha) */
+.match{position:relative;overflow:hidden}
+.match.ours > :not(.smk), .mf-score.ours > :not(.smk){position:relative;z-index:1}
+.mf-score.ours{position:relative;overflow:hidden;border:1px solid rgba(234,171,47,.45);border-radius:14px;padding:16px 8px;
+  background:linear-gradient(180deg,rgba(31,80,214,.14),rgba(31,80,214,.03))}
+.smk{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit;z-index:0}
+.smk::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-20px;height:70%;
+  background:radial-gradient(ellipse at 50% 100%,rgba(214,220,234,.24),rgba(214,220,234,.08) 50%,transparent 72%);
+  animation:haze 5s ease-in-out infinite alternate}
+.puff{position:absolute;bottom:calc(var(--s)*-.45);left:var(--x);width:var(--s);height:calc(var(--s)*.78);margin-left:calc(var(--s)*-.5);
+  border-radius:46% 54% 60% 40% / 55% 45% 55% 45%;
+  background:radial-gradient(closest-side,rgba(236,239,247,var(--o)),rgba(196,203,220,calc(var(--o)*.55)) 55%,rgba(196,203,220,0));
+  filter:blur(var(--b));opacity:0;will-change:transform,opacity;
+  animation:puff var(--d) cubic-bezier(.33,.1,.55,1) var(--delay) infinite}
+.puff.thin{height:calc(var(--s)*.32);border-radius:50%}
+@keyframes puff{
+  0%  {transform:translate(0,0) rotate(0deg) scale(.35);opacity:0}
+  12% {opacity:1}
+  45% {transform:translate(calc(var(--dx)*.45),calc(var(--h)*-.45)) rotate(calc(var(--r)*.45)) scale(.95);opacity:.9}
+  100%{transform:translate(var(--dx),calc(var(--h)*-1)) rotate(var(--r)) scale(1.8);opacity:0}}
+@keyframes haze{from{opacity:.6}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.smk{display:none}}
 .match.ours{border-color:rgba(234,171,47,.55);background:linear-gradient(180deg,rgba(31,80,214,.16),rgba(31,80,214,.04)),var(--card)}
 .mrow{display:grid;grid-template-columns:1fr 78px 1fr;align-items:center;gap:8px}
 .mrow .h{text-align:right}
@@ -470,13 +492,13 @@ nav.bottom::before{content:"";position:absolute;left:0;right:0;top:-4px;height:3
 <div class="center-card" id="cc"></div>
 <div class="toast" id="toast"></div>
 
-<script src="firebase-config.js?v=18"></script>
+<script src="firebase-config.js?v=19"></script>
 <script>
 'use strict';
 /* =====================================================================
    VERSIÓN — súbela en CADA cambio (el móvil se autoactualiza con ella)
    ===================================================================== */
-const APP_VERSION = '18';
+const APP_VERSION = '19';
 
 /* =====================================================================
    DATOS DEL EQUIPO
@@ -1168,6 +1190,14 @@ function viewInicio() {
 }
 
 const CURL = '<svg viewBox="0 0 120 220" fill="none" stroke-linecap="round"><path d="M70 215C40 190 92 168 66 140S28 104 58 78 88 40 60 8" stroke-width="9"/><path d="M50 215C30 196 70 176 48 152S20 120 44 98" stroke-width="5"/><path d="M84 200c14-22-6-36 8-58s28-30 14-56" stroke-width="4"/></svg>';
+/* Humo para nuestro partido: bocanadas que suben, se ensanchan, giran y se deshacen */
+function smokeHtml(n = 22, hMin = 60, hMax = 120) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  return '<div class="smk" aria-hidden="true">' + Array.from({ length: n }, (_, i) => {
+    const thin = i % 4 === 0;              // 1 de cada 4 es una voluta alargada
+    return `<i class="puff${thin ? ' thin' : ''}" style="--x:${r(4, 96).toFixed(1)}%;--s:${r(thin ? 50 : 38, thin ? 90 : 84).toFixed(0)}px;--o:${r(.34, .55).toFixed(2)};--b:${r(4, 8).toFixed(1)}px;--d:${r(5.5, 9.5).toFixed(2)}s;--delay:${(-r(0, 9)).toFixed(2)}s;--dx:${r(-40, 40).toFixed(0)}px;--r:${r(-110, 110).toFixed(0)}deg;--h:${r(hMin, hMax).toFixed(0)}px"></i>`;
+  }).join('') + '</div>';
+}
 const WISPS = `<div class="wisps" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="curl c1">${CURL}</b><b class="curl c2">${CURL}</b></div>`;
 function viewConv(m) {
   const st = convState(m);
@@ -1376,7 +1406,7 @@ function viewPartidos() {
     for (const m of ms) {
       const r = result(m);
       const hw = r && r.hg > r.ag, aw = r && r.ag > r.hg;
-      out += `<button class="match ${m.ours ? 'ours' : ''}" data-match="${m.mid}">
+      out += `<button class="match ${m.ours ? 'ours' : ''}" data-match="${m.mid}">${m.ours ? smokeHtml() : ''}
         <div class="mrow">
           <div class="h tn ${m.home === US_ABBR ? 'us' : ''} ${hw ? 'w' : ''}">${h(T[m.home] || m.home)}</div>
           <div class="score ${r ? '' : 'time'}">${r ? `${r.hg} - ${r.ag}` : hora(m.date)}</div>
@@ -1455,7 +1485,7 @@ function sheetPlayer(id) {
 function sheetMatch(mid) {
   const m = MATCHES.find(x => x.mid === mid), r = result(m);
   let out = `<div class="mf-head">Jornada ${m.j} · <span>${fechaLarga(m.date)}</span> · ${hora(m.date)} h${m.campo ? ' · ' + m.campo : ''}</div>
-    <div class="mf-score"><div class="tn ${m.home === US_ABBR ? 'us' : ''}">${h(T[m.home] || m.home)}</div>
+    <div class="mf-score ${m.ours ? 'ours' : ''}">${m.ours ? smokeHtml(26, 60, 130) : ''}<div class="tn ${m.home === US_ABBR ? 'us' : ''}">${h(T[m.home] || m.home)}</div>
     <div class="sc ${r ? '' : 'time'}">${r ? `${r.hg} - ${r.ag}` : hora(m.date)}</div>
     <div class="tn ${m.away === US_ABBR ? 'us' : ''}">${h(T[m.away] || m.away)}</div></div>`;
   if (m.ours && r) {

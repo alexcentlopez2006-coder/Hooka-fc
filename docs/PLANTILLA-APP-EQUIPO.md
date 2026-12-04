@@ -323,6 +323,9 @@ El `firebaseConfig` mejor que lo **copie y pegue** en el chat (en la captura sal
 - **Humo de cachimba:** humo animado subiendo detrás del escudo de la cabecera y, en las tarjetas de Próximo partido,
   Convocatoria y MVP, **volutas de humo** (SVG con trazos difuminados) que se mueven despacio y nubecillas que suben.
   Suave, para que adorne sin molestar. Se desactiva con `prefers-reduced-motion`.
+- **Humo en nuestro partido** (equivalente a las brasas del Tinder): en Partidos, la tarjeta de **nuestro** partido y el marcador
+  de su ficha llevan bocanadas de humo (`smokeHtml(n, hMin, hMax)`: manchas difuminadas con forma irregular que suben,
+  se ensanchan, giran y se deshacen; 1 de cada 4 alargada como voluta) y una neblina abajo. Solo en nuestro partido.
 - **Camisetas en SVG**: la nuestra por la espalda con dorsal y apellido (ficha y MVP) y la del rival con su color.
   ⚠️ Sobre fondo oscuro una camiseta oscura no se ve: ponerle **borde claro, sombra y un foco detrás**.
 - El **confeti** al apuntarse **no gustó**: se quitó. Mejor un destello suave en el botón.
