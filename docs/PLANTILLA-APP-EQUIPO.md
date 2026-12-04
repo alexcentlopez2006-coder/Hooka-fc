@@ -320,12 +320,12 @@ El `firebaseConfig` mejor que lo **copie y pegue** en el chat (en la captura sal
 🆕 **Lo que se hizo en Al Hookah Billelam** (equipo de la cachimba):
 - Lema bajo el nombre: "AKA: los penúltimos". **Preguntar el lema** al usuario.
 - Letras **Oswald** (títulos) y **Barlow** (texto). Escudo dorado con almenas; banda de almenas bajo la cabecera.
-- **Humo de cachimba:** humo animado subiendo detrás del escudo de la cabecera y, en las tarjetas de Próximo partido,
-  Convocatoria y MVP, **volutas de humo** (SVG con trazos difuminados) que se mueven despacio y nubecillas que suben.
-  Suave, para que adorne sin molestar. Se desactiva con `prefers-reduced-motion`.
-- **Humo en nuestro partido** (equivalente a las brasas del Tinder): en Partidos, la tarjeta de **nuestro** partido y el marcador
-  de su ficha llevan bocanadas de humo (`smokeHtml(n, hMin, hMax)`: manchas difuminadas con forma irregular que suben,
-  se ensanchan, giran y se deshacen; 1 de cada 4 alargada como voluta) y una neblina abajo. Solo en nuestro partido.
+- **Brasas doradas con toques azules** (los colores del club; mismo efecto que en el Tinder, ver `EFECTO-BRASAS.md`):
+  en Partidos (tarjeta de nuestro partido y marcador de su ficha) y en Inicio (Próximo partido, Convocatoria y MVP).
+  1 de cada 3 brasas es azul y 1 de cada 5 ceniza; resplandor abajo mitad dorado, mitad azul.
+  Se probó **humo** (volutas y bocanadas) y al usuario **no le gustó**: "se ve bien mal".
+- **Enseñar antes de publicar:** el usuario pidió ver los cambios **antes** de subirlos a `main`. Grabar vídeo con Playwright
+  (`recordVideo` + `ffmpeg` a MP4 H.264 `yuv420p`), mandarlo, guardar en la rama de trabajo y publicar en `main` solo cuando diga "publica".
 - **Camisetas en SVG**: la nuestra por la espalda con dorsal y apellido (ficha y MVP) y la del rival con su color.
   ⚠️ Sobre fondo oscuro una camiseta oscura no se ve: ponerle **borde claro, sombra y un foco detrás**.
 - El **confeti** al apuntarse **no gustó**: se quitó. Mejor un destello suave en el botón.
