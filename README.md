@@ -11,3 +11,14 @@ próximo partido, convocatoria (máx. 16), partidos y clasificación, plantilla 
 - `?prueba` en la URL muestra "Simular convocatoria abierta" (no pasárselo al equipo).
 
 Escudo y equipación originales en `assets/`.
+
+---
+
+## App de atletismo (carpeta `atletismo/`)
+
+App aparte para el entrenador del grupo de atletismo Sub-18: Inicio (entreno de hoy, avisos, competiciones),
+Entrenamiento (calendario de martes y jueves con el calendario escolar de Madrid, y marcas por modalidad),
+Progresos y Alumnos (pasar lista y ficha de cada uno).
+
+- Datos del club, días de entreno, festivos, modalidades, alumnos y competiciones: al principio del `<script>` de `atletismo/index.html`.
+- Los datos se guardan en el móvil (copia de seguridad en Ajustes ⚙︎). Subir `APP_VERSION` en cada cambio.

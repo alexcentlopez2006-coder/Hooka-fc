@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atletismo · Entrenador</title>
+<meta name="theme-color" content="#0e0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Atletismo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0f12; --bg2:#13151a; --card:#181b21; --card2:#1f232b; --line:#2a2f39;
+  --txt:#eef0f3; --mut:#8f96a3;
+  --tartan:#e2552f; --tartan2:#b8401f; --tartan-soft:rgba(226,85,47,.14);
+  --green:#35c47c; --green-soft:rgba(53,196,124,.14);
+  --red:#ef5350; --red-soft:rgba(239,83,80,.14);
+  --gold:#f2b631; --gold-soft:rgba(242,182,49,.14);
+  --blue:#5a96ff;
+  --nav-h:66px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Archivo',system-ui,sans-serif;font-size:16px;line-height:1.35;min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(var(--nav-h) + var(--safe-b) + 28px)}
+.ttl,h2{font-family:'Archivo Narrow',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+h2{font-size:15px;color:var(--mut);margin:26px 2px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2 .lnk{font-family:'Archivo',sans-serif;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--tartan)}
+
+/* Cabecera con calles de pista */
+header{position:sticky;top:0;z-index:20;background:rgba(14,15,18,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-top:var(--safe-t)}
+.hd{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px 10px}
+.logo{width:40px;height:40px;border-radius:12px;flex:none;display:block}
+.hd .club{flex:1;min-width:0}
+.hd .club b{display:block;font-family:'Archivo Narrow';font-size:20px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .club span{font-size:13px;color:var(--mut)}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mut)}
+.icon-btn:active{background:var(--card)}
+.lanes{height:8px;background:
+  repeating-linear-gradient(180deg,transparent 0 3px,rgba(255,255,255,.85) 3px 4px,transparent 4px 8px),
+  linear-gradient(90deg,var(--tartan2),var(--tartan) 50%,var(--tartan2))}
+
+/* Navegación inferior */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(19,21,26,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--nav-h)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);font-size:12px;font-weight:600}
+nav.tabs button svg{width:25px;height:25px}
+nav.tabs button.on{color:var(--tartan)}
+
+/* Tarjetas */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.card.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#1f1713 0%,var(--card) 60%);border-color:#3a2a22}
+.card.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;
+  border:10px solid rgba(226,85,47,.18);box-shadow:0 0 0 14px rgba(255,255,255,.04),0 0 0 26px rgba(226,85,47,.10),0 0 0 30px rgba(255,255,255,.035)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tartan)}
+.big{font-family:'Archivo Narrow';font-size:30px;font-weight:700;text-transform:uppercase;line-height:1.05;margin:6px 0 4px}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.plan{white-space:pre-wrap;background:rgba(255,255,255,.04);border-radius:12px;padding:12px;margin-top:12px;font-size:15px}
+.row{display:flex;align-items:center;gap:10px}
+.row.wrap{flex-wrap:wrap}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:15px}
+.btn.pri{background:var(--tartan);border-color:var(--tartan);color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#06140c}
+.btn.danger{color:var(--red)}
+.btn.full{width:100%}
+.btn:active{transform:scale(.98)}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btns .btn{flex:1}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--card2);color:var(--mut)}
+.pill.t{background:var(--tartan-soft);color:var(--tartan)}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.r{background:var(--red-soft);color:var(--red)}
+.pill.y{background:var(--gold-soft);color:var(--gold)}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:18px 10px}
+
+/* Listas */
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--line);width:100%;text-align:left}
+.li:first-child{border-top:0}
+button.li:active{background:var(--card2)}
+.li .main{flex:1;min-width:0}
+.li .main b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .main span{display:block;font-size:13px;color:var(--mut)}
+.chev{color:var(--mut);flex:none}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.datebox{width:48px;flex:none;text-align:center;border-radius:12px;background:var(--card2);padding:6px 0}
+.datebox b{display:block;font-family:'Archivo Narrow';font-size:22px;line-height:1}
+.datebox span{font-size:11px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.datebox.hot{background:var(--tartan-soft)} .datebox.hot b,.datebox.hot span{color:var(--tartan)}
+
+/* Calendario */
+.cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-hd b{font-family:'Archivo Narrow';font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:2px 0 4px}
+.cal .d{position:relative;aspect-ratio:1/1.05;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--mut)}
+.cal .d.x{visibility:hidden}
+.cal .d.tr{background:var(--tartan-soft);color:var(--txt);border:1px solid rgba(226,85,47,.35)}
+.cal .d.done{background:var(--tartan);color:#fff;border-color:var(--tartan)}
+.cal .d.fest{color:#5c626e;text-decoration:line-through;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 4px,transparent 4px 8px)}
+.cal .d.canc{color:var(--red);text-decoration:line-through;border:1px dashed rgba(239,83,80,.5);background:none}
+.cal .d.today{box-shadow:0 0 0 2px var(--txt) inset}
+.cal .d .dots{position:absolute;bottom:4px;display:flex;gap:3px}
+.cal .d .dots i{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.cal .d .dots i.m{background:var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+
+/* Modalidades */
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:118px}
+.mod:active{background:var(--card2)}
+.mod .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--tartan-soft);color:var(--tartan)}
+.mod .ic svg{width:26px;height:26px}
+.mod b{font-weight:700;font-size:15px;line-height:1.15}
+.mod span{font-size:12px;color:var(--mut)}
+
+/* Chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mut)}
+.chip.on{background:var(--tartan);border-color:var(--tartan);color:#fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:16px 0 12px}
+.seg button{height:38px;border-radius:10px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--card2);color:var(--txt);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+
+/* Marcas */
+.mk{font-family:'Archivo Narrow';font-weight:700;font-size:18px;white-space:nowrap}
+.delta{font-size:12px;font-weight:700;white-space:nowrap}
+.delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.eq{color:var(--mut)}
+.mkcol{text-align:right;flex:none}
+.prog{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.prog .ar{color:var(--mut)}
+.spark{display:block}
+
+/* Asistencia */
+.att{display:flex;gap:6px;flex:none}
+.att button{width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;color:var(--mut)}
+.att button.si.on{background:var(--green);border-color:var(--green);color:#06140c}
+.att button.no.on{background:var(--red);border-color:var(--red);color:#fff}
+.bar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:6px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card2);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:'Archivo Narrow';font-size:24px}
+.stat span{font-size:12px;color:var(--mut)}
+
+/* Formularios */
+label.f{display:block;margin-bottom:12px}
+label.f span{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.in,select.in,textarea.in{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:0 12px;outline:none}
+textarea.in{height:auto;min-height:92px;padding:10px 12px;resize:vertical}
+.in:focus{border-color:var(--tartan)}
+.mkin{width:110px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 10px;text-align:right;font-family:'Archivo Narrow';font-size:18px;font-weight:700;outline:none}
+.in::placeholder,.mkin::placeholder,textarea.in::placeholder{color:#4d535e}
+.mkin:focus{border-color:var(--tartan)}
+
+/* Hoja inferior */
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s}
+.sheet-bg.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:560px;margin:0 auto;max-height:92vh;overflow:auto;background:var(--bg2);border-radius:22px 22px 0 0;border-top:1px solid var(--line);
+  padding:8px 16px calc(24px + var(--safe-b));transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 10px}
+.sheet .sh{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet .sh .t{flex:1}
+.sheet .sh .t b{display:block;font-family:'Archivo Narrow';font-size:24px;text-transform:uppercase;letter-spacing:.03em;line-height:1.1}
+.sheet .sh .t span{font-size:14px;color:var(--mut)}
+.sheet .x{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--mut);flex:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--txt);color:#111;font-weight:600;padding:10px 16px;border-radius:12px;transition:.2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{color:#5c626e;font-size:12px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e2552f"/><g fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"><path d="M6 40V20a14 14 0 0 1 28 0v20"/><path d="M11 40V20a9 9 0 0 1 18 0v20"/><path d="M16 40V20a4 4 0 0 1 8 0v20"/></g></svg>
+    <div class="club"><b id="clubName"></b><span id="clubSub"></span></div>
+    <button class="icon-btn" data-a="ajustes" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="lanes"></div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<nav class="tabs"><div class="in">
+  <button data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Inicio</button>
+  <button data-tab="entreno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="7.5"/><path d="M12 14V10.5M10 2.5h4M12 2.5v4M18.5 6.5l1.5-1.5"/></svg>Entrenamiento</button>
+  <button data-tab="progresos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>Progresos</button>
+  <button data-tab="alumnos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>Alumnos</button>
+</div></nav>
+
+<div id="sheetRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const APP_VERSION = '1';
+
+/* =====================================================================
+   DATOS DEL CLUB (se cambian aquí)
+   ===================================================================== */
+const CLUB = { nombre: 'Club de Atletismo', sub: 'Sub-18 · Temporada 2026-27' };
+
+// Días de entreno: 0 domingo, 1 lunes, 2 martes, 3 miércoles, 4 jueves, 5 viernes, 6 sábado.
+const DIAS_ENTRENO = [2, 4];
+const HORA_ENTRENO = '';          // p. ej. '17:30' (vacío = no se muestra)
+const TEMPORADA = { inicio: '2026-09-08', fin: '2027-06-18' };   // curso escolar de ESO/Bachillerato
+
+// Calendario escolar de la Comunidad de Madrid 2026-27 (BOCM nº 131, 4-6-2026). [desde, hasta, motivo]
+const NO_LECTIVOS = [
+  ['2026-10-12', '2026-10-12', 'Fiesta Nacional de España'],
+  ['2026-11-09', '2026-11-09', 'La Almudena (Madrid capital)'],
+  ['2026-12-07', '2026-12-07', 'Puente de la Constitución'],
+  ['2026-12-08', '2026-12-08', 'Inmaculada Concepción'],
+  ['2026-12-23', '2027-01-06', 'Vacaciones de Navidad'],
+  ['2027-01-07', '2027-01-08', 'Día no lectivo'],
+  ['2027-02-12', '2027-02-12', 'Día no lectivo'],
+  ['2027-02-15', '2027-02-15', 'Día no lectivo'],
+  ['2027-03-19', '2027-03-29', 'Semana Santa'],
+];
+
+// Modalidades. tipo 't' = tiempo (menos es mejor), 'd' = distancia/altura (más es mejor).
+const MODALIDADES = [
+  { id: 'vel',  nombre: 'Velocidad',           tipo: 't', pruebas: ['60 m', '80 m', '100 m', '200 m', '400 m'] },
+  { id: 'res',  nombre: 'Resistencia',         tipo: 't', pruebas: ['600 m', '800 m', '1000 m', '1500 m', '3000 m'] },
+  { id: 'peso', nombre: 'Lanzamiento de peso', tipo: 'd', pruebas: ['3 kg', '4 kg', '5 kg'] },
+  { id: 'long', nombre: 'Salto de longitud',   tipo: 'd', pruebas: ['Longitud'] },
+  { id: 'alt',  nombre: 'Salto de altura',     tipo: 'd', pruebas: ['Altura'] },
+  { id: 'rel',  nombre: 'Relevos',             tipo: 't', pruebas: ['4×100', '4×400'], equipo: true },
+];
+
+// Alumnos iniciales (pendiente de la lista). {id, nombre, cat}
+const ALUMNOS = [];
+
+// Competiciones iniciales (pendiente del enlace de la Federación). {id, fecha:'YYYY-MM-DD', hora, nombre, lugar, nota}
+const COMPETICIONES = [];
+
+/* =====================================================================
+   ICONOS
+   ===================================================================== */
+const IC = {
+  vel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 6 14h6l-1 7 7-11h-6z"/></svg>',
+  res: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 7v5l3 2"/><path d="M17 17h5m-2-2 2 2-2 2"/></svg>',
+  peso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="15" r="6"/><path d="M14 6c2-2 4.5-2.5 7-2M17 9c1.2-1 2.6-1.5 4-1.5"/></svg>',
+  long: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M3 16c4-9 10-9 14 0"/><path d="M17 16v4M21 16v4"/></svg>',
+  alt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V7M20 21V7M4 9h16"/><path d="M7 17c2-7 8-7 10 0"/></svg>',
+  rel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 9-9"/><rect x="12" y="4" width="4" height="9" rx="1.5" transform="rotate(45 14 8.5)"/><path d="M3 9h4M2 13h3"/></svg>',
+  chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  ok: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  trash: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  left: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>',
+  right: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+};
+
+/* =====================================================================
+   DATOS GUARDADOS (en este móvil)
+   ===================================================================== */
+const KEY = 'atletismo-v1';
+let DB = cargar();
+function cargar() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  d = Object.assign({ alumnos: [], sesiones: {}, marcas: [], comps: [], avisos: [], cfg: {}, borrados: [] }, d || {});
+  for (const a of ALUMNOS) if (!d.alumnos.some(x => x.id === a.id) && !d.borrados.includes(a.id)) d.alumnos.push({ ...a });
+  for (const c of COMPETICIONES) if (!d.comps.some(x => x.id === c.id) && !d.borrados.includes(c.id)) d.comps.push({ ...c });
+  return d;
+}
+function guardar() { localStorage.setItem(KEY, JSON.stringify(DB)); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const hoy = () => ymd(new Date());
+const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const diasEntre = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const DSEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fLarga = s => { const d = pd(s); return `${cap(DSEM[d.getDay()])} ${d.getDate()} de ${MES[d.getMonth()]}`; };
+const fCorta = s => { const d = pd(s); return `${d.getDate()} ${MES[d.getMonth()].slice(0, 3)}`; };
+const iniciales = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const mod = id => MODALIDADES.find(m => m.id === id);
+const alumno = id => DB.alumnos.find(a => a.id === id);
+const nombreA = id => alumno(id)?.nombre || '—';
+const alumnosOrd = () => [...DB.alumnos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+const nombreCorto = id => { const p = nombreA(id).split(/\s+/); return p.length > 1 ? `${p[0]} ${p[1][0]}.` : p[0]; };
+
+function fmt(v, tipo) {
+  if (v == null || isNaN(v)) return '—';
+  if (tipo === 'd') return v.toFixed(2).replace('.', ',') + ' m';
+  if (v >= 60) { const m = Math.floor(v / 60); const s = v - m * 60; return `${m}:${s.toFixed(2).padStart(5, '0').replace('.', ',')}`; }
+  return v.toFixed(2).replace('.', ',') + ' s';
+}
+function leerMarca(txt, tipo) {
+  let t = String(txt || '').trim().toLowerCase().replace(/[sm\s]/g, '').replace(/"/g, '.').replace(/,/g, '.');
+  if (!t) return null;
+  if (tipo === 't' && /[:']/.test(t)) {
+    const [m, s] = t.split(/[:']/);
+    const v = Number(m) * 60 + Number(s || 0);
+    return isFinite(v) && v > 0 ? v : NaN;
+  }
+  const v = Number(t);
+  return isFinite(v) && v > 0 ? v : NaN;
+}
+const mejor = (tipo, a, b) => tipo === 't' ? a < b : a > b;
+function delta(tipo, antes, ahora) {
+  const d = ahora - antes;
+  if (Math.abs(d) < 0.005) return { cls: 'eq', txt: '=', mejora: false };
+  const mejora = tipo === 't' ? d < 0 : d > 0;
+  const num = Math.abs(d).toFixed(2).replace('.', ',') + (tipo === 't' ? ' s' : ' m');
+  return { cls: mejora ? 'up' : 'down', txt: (d > 0 ? '+' : '−') + num, mejora };
+}
+
+/* =====================================================================
+   CALENDARIO DE ENTRENOS
+   ===================================================================== */
+function sesion(f) { return DB.sesiones[f] || (DB.sesiones[f] = {}); }
+function infoDia(f) {
+  const s = DB.sesiones[f] || {};
+  const dow = pd(f).getDay();
+  const nl = NO_LECTIVOS.find(([a, b]) => f >= a && f <= b);
+  const enTemp = f >= TEMPORADA.inicio && f <= TEMPORADA.fin;
+  const diaHabitual = DIAS_ENTRENO.includes(dow);
+  const habitual = diaHabitual && enTemp && !nl;
+  let entreno = habitual, motivo = '';
+  if (diaHabitual && nl) motivo = nl[2];
+  else if (diaHabitual && !enTemp) motivo = 'Fuera del curso escolar';
+  if (s.estado === 'cancelado') { entreno = false; motivo = s.motivo || 'Entreno cancelado'; }
+  if (s.estado === 'extra') { entreno = true; motivo = ''; }
+  const asist = s.asist || {};
+  const listaPasada = Object.keys(asist).length > 0;
+  return {
+    f, entreno, habitual, diaHabitual, festivo: !!nl, nl: nl ? nl[2] : '', motivo, s, listaPasada,
+    hecho: !!(s.hecho && s.hecho.trim()) || listaPasada,
+    comps: DB.comps.filter(c => c.fecha === f),
+    marcas: DB.marcas.filter(m => m.fecha === f),
+  };
+}
+function siguienteEntreno(desde, incluir = true) {
+  let f = incluir ? desde : addD(desde, 1);
+  for (let i = 0; i < 400; i++, f = addD(f, 1)) if (infoDia(f).entreno) return f;
+  return null;
+}
+function anteriorEntreno(desde) {
+  let f = desde;
+  for (let i = 0; i < 400; i++, f = addD(f, -1)) if (infoDia(f).entreno) return f;
+  return null;
+}
+
+/* =====================================================================
+   MARCAS Y PROGRESOS
+   ===================================================================== */
+function historial(aid, prueba, modId) {
+  return DB.marcas.filter(m => m.mod === modId && m.prueba === prueba && m.alumno === aid)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.t - b.t);
+}
+function resumen(aid, modId, prueba) {
+  const M = mod(modId), h = historial(aid, prueba, modId);
+  if (!h.length) return null;
+  let best = h[0];
+  for (const m of h) if (mejor(M.tipo, m.valor, best.valor)) best = m;
+  return { h, primera: h[0], ultima: h[h.length - 1], anterior: h.length > 1 ? h[h.length - 2] : null, best };
+}
+// Marcas que fueron mejor marca personal al hacerlas (sin contar la primera)
+function mejoresMarcasRecientes() {
+  const out = [];
+  const grupos = {};
+  for (const m of DB.marcas) { if (!m.alumno) continue; (grupos[m.alumno + '|' + m.mod + '|' + m.prueba] ||= []).push(m); }
+  for (const k in grupos) {
+    const g = grupos[k].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.t - b.t);
+    const tipo = mod(g[0].mod).tipo;
+    let best = g[0].valor;
+    for (let i = 1; i < g.length; i++) {
+      if (mejor(tipo, g[i].valor, best)) { out.push({ m: g[i], antes: best }); best = g[i].valor; }
+    }
+  }
+  return out.sort((a, b) => b.m.fecha.localeCompare(a.m.fecha) || b.m.t - a.m.t);
+}
+function progresos(modFiltro) {
+  const out = [];
+  for (const a of DB.alumnos) for (const M of MODALIDADES) {
+    if (M.equipo || (modFiltro && modFiltro !== M.id)) continue;
+    for (const p of M.pruebas) {
+      const r = resumen(a.id, M.id, p);
+      if (!r || r.h.length < 2) continue;
+      const ganancia = M.tipo === 't' ? (r.primera.valor - r.ultima.valor) / r.primera.valor : (r.ultima.valor - r.primera.valor) / r.primera.valor;
+      out.push({ a, M, p, r, ganancia });
+    }
+  }
+  return out.sort((x, y) => y.ganancia - x.ganancia);
+}
+function spark(vals, tipo, w = 92, h = 30) {
+  if (vals.length < 2) return '';
+  const mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
+  const pts = vals.map((v, i) => {
+    const x = 3 + i * (w - 6) / (vals.length - 1);
+    let y = (v - mn) / r; if (tipo === 't') y = 1 - y;      // arriba = mejor
+    return [x, h - 4 - y * (h - 8)];
+  });
+  const last = pts[pts.length - 1];
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#e2552f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3" fill="#e2552f"/></svg>`;
+}
+
+/* =====================================================================
+   ASISTENCIA
+   ===================================================================== */
+function asistencia(aid) {
+  let vino = 0, total = 0; const faltas = [];
+  for (const f in DB.sesiones) {
+    const a = DB.sesiones[f].asist; if (!a || !Object.keys(a).length) continue;
+    if (!(aid in a)) continue;
+    total++; if (a[aid]) vino++; else faltas.push(f);
+  }
+  return { vino, total, pct: total ? Math.round(vino * 100 / total) : null, faltas: faltas.sort().reverse() };
+}
+
+/* =====================================================================
+   NAVEGACIÓN
+   ===================================================================== */
+let TAB = 'inicio';
+const UI = { mes: null, progMod: '', alumnosVista: 'lista', listaFecha: null, mod: null, prueba: null };
+function ir(t) { TAB = t; render(); window.scrollTo(0, 0); }
+function render() {
+  $('#clubName').textContent = DB.cfg.club || CLUB.nombre;
+  $('#clubSub').textContent = DB.cfg.sub || CLUB.sub;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
+  $('#view').innerHTML = ({ inicio: vInicio, entreno: vEntreno, progresos: vProgresos, alumnos: vAlumnos })[TAB]();
+}
+
+/* ---------------- INICIO ---------------- */
+function vInicio() {
+  const h = hoy(), d = infoDia(h);
+  let html = '';
+  // Competiciones muy cercanas arriba del todo
+  const proxComps = DB.comps.filter(c => c.fecha >= h).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const urgente = proxComps.filter(c => diasEntre(h, c.fecha) <= 7);
+  for (const c of urgente) {
+    const n = diasEntre(h, c.fecha);
+    html += `<div class="card" style="border-color:rgba(242,182,49,.45);background:linear-gradient(160deg,#241e10,var(--card) 70%);margin-top:16px">
+      <div class="kicker" style="color:var(--gold)">${n === 0 ? '¡Hoy se compite!' : n === 1 ? 'Competición mañana' : `Competición en ${n} días`}</div>
+      <div class="big" style="font-size:24px">${esc(c.nombre)}</div>
+      <div class="mut small">${fLarga(c.fecha)}${c.hora ? ' · ' + esc(c.hora) : ''}${c.lugar ? ' · ' + esc(c.lugar) : ''}</div></div>`;
+  }
+  // Entreno de hoy
+  html += `<h2>Hoy</h2>`;
+  if (d.entreno) {
+    html += `<div class="card hero">
+      <div class="kicker">Hoy hay entreno${HORA_ENTRENO ? ' · ' + HORA_ENTRENO : ''}</div>
+      <div class="big">${fLarga(h)}</div>
+      ${d.s.plan ? `<div class="plan">${esc(d.s.plan)}</div>` : `<div class="mut small" style="margin-top:6px">Todavía no has apuntado qué toca hoy.</div>`}
+      <div class="btns">
+        <button class="btn pri" data-a="dia" data-f="${h}">${d.s.plan ? 'Ver entreno' : 'Apuntar entreno'}</button>
+        <button class="btn" data-a="pasarLista" data-f="${h}">${d.listaPasada ? 'Lista pasada ✓' : 'Pasar lista'}</button>
+      </div></div>`;
+  } else {
+    const sig = siguienteEntreno(h, false);
+    const ds = sig ? infoDia(sig) : null;
+    html += `<div class="card hero">
+      <div class="kicker">Hoy no hay entreno${d.motivo ? ' · ' + esc(d.motivo) : ''}</div>
+      <div class="big">${sig ? 'Próximo: ' + fLarga(sig) : 'Sin entrenos próximos'}</div>
+      ${sig ? `<div class="mut small">${diasEntre(h, sig) === 1 ? 'Mañana' : `Dentro de ${diasEntre(h, sig)} días`}</div>
+      ${ds.s.plan ? `<div class="plan">${esc(ds.s.plan)}</div>` : ''}
+      <div class="btns"><button class="btn" data-a="dia" data-f="${sig}">${ds.s.plan ? 'Ver entreno' : 'Preparar entreno'}</button></div>` : ''}
+    </div>`;
+  }
+  // Avisos
+  const avisos = DB.avisos.filter(a => !a.hasta || a.hasta >= h);
+  html += `<h2>Avisos <button class="lnk" data-a="nuevoAviso">+ Añadir</button></h2>`;
+  html += avisos.length ? `<div class="list">${avisos.map(a => `<div class="li">
+      <div class="av" style="background:var(--tartan-soft);color:var(--tartan);border:0">!</div>
+      <div class="main"><b style="white-space:normal">${esc(a.texto)}</b>${a.hasta ? `<span>Hasta el ${fCorta(a.hasta)}</span>` : ''}</div>
+      <button class="icon-btn" data-a="borrarAviso" data-id="${a.id}" aria-label="Borrar">${IC.trash}</button></div>`).join('')}</div>`
+    : `<div class="card empty">Sin avisos. Apunta aquí lo importante (llevar dorsal, autorización, cambio de hora…).</div>`;
+  // Próximas competiciones
+  html += `<h2>Próximas competiciones <button class="lnk" data-a="comps">Ver todas</button></h2>`;
+  html += proxComps.length ? `<div class="list">${proxComps.slice(0, 4).map(compLi).join('')}</div>`
+    : `<div class="card empty">No hay competiciones apuntadas.<div class="btns" style="justify-content:center"><button class="btn" data-a="editComp">${IC.plus} Añadir competición</button></div></div>`;
+  // Esta semana
+  const sem = [];
+  for (let f = addD(h, 1), i = 0; i < 14 && sem.length < 3; i++, f = addD(f, 1)) { const x = infoDia(f); if (x.entreno || (x.diaHabitual && x.motivo)) sem.push(x); }
+  if (sem.length) {
+    html += `<h2>Próximos entrenos</h2><div class="list">${sem.map(x => `<button class="li" data-a="dia" data-f="${x.f}">
+      <div class="datebox"><b>${pd(x.f).getDate()}</b><span>${DSEM[pd(x.f).getDay()].slice(0, 3)}</span></div>
+      <div class="main"><b>${x.entreno ? (x.s.plan ? esc(x.s.plan.split('\n')[0]) : 'Entreno') : 'No hay entreno'}</b><span>${x.entreno ? (x.s.plan ? 'Plan apuntado' : 'Sin plan todavía') : esc(x.motivo)}</span></div>
+      ${x.entreno ? '' : '<span class="pill">Libre</span>'}${IC.chev}</button>`).join('')}</div>`;
+  }
+  // Últimas mejoras
+  const pb = mejoresMarcasRecientes().slice(0, 5);
+  html += `<h2>Últimas mejores marcas <button class="lnk" data-tab="progresos">Progresos</button></h2>`;
+  html += pb.length ? `<div class="list">${pb.map(({ m, antes }) => { const M = mod(m.mod); const dl = delta(M.tipo, antes, m.valor); return `<button class="li" data-a="ficha" data-id="${m.alumno}">
+      <div class="av">${esc(iniciales(nombreA(m.alumno)))}</div>
+      <div class="main"><b>${esc(nombreA(m.alumno))}</b><span>${esc(m.prueba)} · ${fCorta(m.fecha)} · antes ${fmt(antes, M.tipo)}</span></div>
+      <div class="mkcol"><div class="mk">${fmt(m.valor, M.tipo)}</div><div class="delta ${dl.cls}">${dl.txt}</div></div></button>`; }).join('')}</div>`
+    : `<div class="card empty">Cuando un alumno mejore su marca, saldrá aquí.</div>`;
+  html += `<div class="foot">Los datos se guardan en este móvil. Haz copia de seguridad en Ajustes (⚙︎).</div>`;
+  return html;
+}
+function compLi(c) {
+  const n = diasEntre(hoy(), c.fecha), d = pd(c.fecha), pas = n < 0;
+  return `<button class="li" data-a="editComp" data-id="${c.id}" ${pas ? 'style="opacity:.55"' : ''}>
+    <div class="datebox ${!pas && n <= 14 ? 'hot' : ''}"><b>${d.getDate()}</b><span>${MES[d.getMonth()].slice(0, 3)}</span></div>
+    <div class="main"><b>${esc(c.nombre)}</b><span>${[c.hora, c.lugar].filter(Boolean).map(esc).join(' · ') || fLarga(c.fecha)}</span></div>
+    ${pas ? '<span class="pill">Hecha</span>' : `<span class="pill ${n <= 7 ? 'y' : ''}">${n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : n + ' días'}</span>`}</button>`;
+}
+
+/* ---------------- ENTRENAMIENTO ---------------- */
+function vEntreno() {
+  const h = hoy();
+  if (!UI.mes) UI.mes = h.slice(0, 7);
+  const [y, m] = UI.mes.split('-').map(Number);
+  const primero = new Date(y, m - 1, 1), nd = new Date(y, m, 0).getDate();
+  const off = (primero.getDay() + 6) % 7;
+  let cells = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(w => `<div class="wd">${w}</div>`).join('');
+  for (let i = 0; i < off; i++) cells += '<div class="d x"></div>';
+  for (let dd = 1; dd <= nd; dd++) {
+    const f = `${y}-${pad(m)}-${pad(dd)}`, x = infoDia(f);
+    let cls = 'd';
+    if (x.entreno) cls += (x.hecho && f <= h) ? ' done' : ' tr';
+    else if (x.s.estado === 'cancelado') cls += ' canc';
+    else if (x.festivo) cls += ' fest';
+    if (f === h) cls += ' today';
+    const dots = (x.comps.length ? '<i></i>' : '') + (x.marcas.length ? '<i class="m"></i>' : '');
+    cells += `<button class="${cls}" data-a="dia" data-f="${f}">${dd}${dots ? `<span class="dots">${dots}</span>` : ''}</button>`;
+  }
+  const ent = Object.keys(DB.sesiones).filter(f => f <= h && infoDia(f).entreno && infoDia(f).hecho).length;
+  let html = `<h2>Calendario <span class="pill t">${ent} entreno${ent === 1 ? '' : 's'} apuntado${ent === 1 ? '' : 's'}</span></h2>
+  <div class="card">
+    <div class="cal-hd"><button class="icon-btn" data-a="mes" data-d="-1" aria-label="Mes anterior">${IC.left}</button>
+      <b>${MES[m - 1]} ${y}</b>
+      <button class="icon-btn" data-a="mes" data-d="1" aria-label="Mes siguiente">${IC.right}</button></div>
+    <div class="cal">${cells}</div>
+    <div class="legend">
+      <span><i style="background:var(--tartan-soft);border:1px solid rgba(226,85,47,.5)"></i>Entreno</span>
+      <span><i style="background:var(--tartan)"></i>Hecho</span>
+      <span><i style="background:repeating-linear-gradient(135deg,#3a3f49 0 3px,transparent 3px 6px)"></i>Festivo</span>
+      <span><i style="background:var(--gold);border-radius:50%;width:8px;height:8px"></i>Competición</span>
+      <span><i style="background:var(--blue);border-radius:50%;width:8px;height:8px"></i>Marcas</span>
+    </div>
+  </div>`;
+  html += `<h2>Modalidad</h2><div class="mods">${MODALIDADES.map(M => {
+    const n = DB.marcas.filter(x => x.mod === M.id).length;
+    return `<button class="mod" data-a="modalidad" data-id="${M.id}"><div class="ic">${IC[M.id]}</div><div><b>${M.nombre}</b><br><span>${n ? n + ' marca' + (n === 1 ? '' : 's') : M.pruebas.join(' · ')}</span></div></button>`;
+  }).join('')}</div>`;
+  return html;
+}
+
+/* ---------------- PROGRESOS ---------------- */
+function vProgresos() {
+  const lista = progresos(UI.progMod);
+  let html = `<div class="chips" style="margin-top:16px"><button class="chip ${!UI.progMod ? 'on' : ''}" data-a="progMod" data-id="">Todas</button>${MODALIDADES.filter(M => !M.equipo).map(M => `<button class="chip ${UI.progMod === M.id ? 'on' : ''}" data-a="progMod" data-id="${M.id}">${M.nombre}</button>`).join('')}</div>`;
+  const mejoran = lista.filter(x => x.ganancia > 0.0001);
+  html += `<h2>Quién más ha mejorado</h2>`;
+  html += mejoran.length ? mejoran.slice(0, 15).map((x, i) => {
+    const dl = delta(x.M.tipo, x.r.primera.valor, x.r.ultima.valor);
+    return `<button class="card" style="display:block;width:100%;text-align:left" data-a="historial" data-id="${x.a.id}" data-mod="${x.M.id}" data-p="${esc(x.p)}">
+      <div class="row"><div class="av" ${i < 3 ? 'style="background:var(--tartan);border-color:var(--tartan);color:#fff"' : ''}>${i + 1}</div>
+      <div class="main sp" style="min-width:0"><b style="display:block;font-weight:700">${esc(x.a.nombre)}</b><span class="mut small">${esc(x.M.nombre)} · ${esc(x.p)} · ${x.r.h.length} marcas</span></div>
+      ${spark(x.r.h.map(m => m.valor), x.M.tipo)}</div>
+      <div class="prog"><span class="mut">Antes</span><b>${fmt(x.r.primera.valor, x.M.tipo)}</b><span class="ar">→</span><span class="mut">Ahora</span><b>${fmt(x.r.ultima.valor, x.M.tipo)}</b><span class="sp"></span><span class="delta up">${dl.txt} · ${Math.round(x.ganancia * 100)}%</span></div>
+      <div class="mut small" style="margin-top:4px">Mejor marca ${fmt(x.r.best.valor, x.M.tipo)}</div>
+    </button>`;
+  }).join('') : `<div class="card empty">Aquí saldrán las mejoras de cada alumno cuando tengan al menos dos marcas en la misma prueba (en Entrenamiento → Modalidad).</div>`;
+  // Mejores marcas del grupo
+  const tops = [];
+  for (const M of MODALIDADES) {
+    if (UI.progMod && UI.progMod !== M.id) continue;
+    for (const p of M.pruebas) {
+      if (M.equipo) {
+        const ms = DB.marcas.filter(x => x.mod === M.id && x.prueba === p);
+        if (!ms.length) continue;
+        const b = ms.reduce((a, c) => mejor(M.tipo, c.valor, a.valor) ? c : a);
+        tops.push({ M, p, rows: [{ txt: (b.equipo || []).map(nombreCorto).join(', '), v: b.valor }] });
+        continue;
+      }
+      const rows = DB.alumnos.map(a => { const r = resumen(a.id, M.id, p); return r && { txt: a.nombre, v: r.best.valor }; }).filter(Boolean)
+        .sort((a, b) => M.tipo === 't' ? a.v - b.v : b.v - a.v).slice(0, 3);
+      if (rows.length) tops.push({ M, p, rows });
+    }
+  }
+  html += `<h2>Mejores marcas del grupo</h2>`;
+  html += tops.length ? tops.map(t => `<div class="card"><div class="row"><b class="ttl" style="font-size:16px">${esc(t.M.nombre)}</b><span class="pill t">${esc(t.p)}</span></div>
+    ${t.rows.map((r, i) => `<div class="row" style="margin-top:10px"><span class="pill ${i === 0 ? 'y' : ''}" style="width:26px;justify-content:center">${i + 1}</span><span class="sp">${esc(r.txt)}</span><span class="mk">${fmt(r.v, t.M.tipo)}</span></div>`).join('')}</div>`).join('')
+    : `<div class="card empty">Todavía no hay marcas.</div>`;
+  return html;
+}
+
+/* ---------------- ALUMNOS ---------------- */
+function vAlumnos() {
+  const h = hoy();
+  if (!UI.listaFecha) UI.listaFecha = infoDia(h).entreno ? h : (anteriorEntreno(h) || h);
+  let html = `<div class="seg"><button class="${UI.alumnosVista === 'lista' ? 'on' : ''}" data-a="aVista" data-v="lista">Alumnos</button><button class="${UI.alumnosVista === 'asis' ? 'on' : ''}" data-a="aVista" data-v="asis">Pasar lista</button></div>`;
+  if (!DB.alumnos.length) {
+    return html + `<div class="card empty">Todavía no hay alumnos.<div class="btns" style="justify-content:center"><button class="btn pri" data-a="editAlumno">${IC.plus} Añadir alumno</button><button class="btn" data-a="pegarLista">Pegar lista</button></div></div>`;
+  }
+  if (UI.alumnosVista === 'asis') {
+    const f = UI.listaFecha, x = infoDia(f), as = x.s.asist || {};
+    const vinieron = Object.values(as).filter(Boolean).length, faltaron = Object.values(as).filter(v => !v).length;
+    html += `<div class="card">
+      <div class="row"><button class="icon-btn" data-a="listaDia" data-d="-1" aria-label="Entreno anterior">${IC.left}</button>
+      <div class="sp" style="text-align:center"><b class="ttl" style="font-size:18px">${fLarga(f)}</b><div class="small ${x.entreno ? 'mut' : ''}" style="${x.entreno ? '' : 'color:var(--gold)'}">${x.entreno ? (f === h ? 'Entreno de hoy' : 'Entreno') : 'Este día no hay entreno' + (x.motivo ? ' · ' + esc(x.motivo) : '')}</div></div>
+      <button class="icon-btn" data-a="listaDia" data-d="1" aria-label="Entreno siguiente">${IC.right}</button></div>
+      <div class="stat3" style="margin-top:12px"><div class="stat"><b style="color:var(--green)">${vinieron}</b><span>Han venido</span></div><div class="stat"><b style="color:var(--red)">${faltaron}</b><span>Han faltado</span></div><div class="stat"><b>${DB.alumnos.length - vinieron - faltaron}</b><span>Sin marcar</span></div></div>
+      <div class="btns"><button class="btn" data-a="todosVinieron">${IC.ok} Han venido todos</button></div></div>`;
+    html += `<div class="list">${alumnosOrd().map(a => `<div class="li">
+      <div class="av">${esc(iniciales(a.nombre))}</div>
+      <div class="main"><b>${esc(a.nombre)}</b><span>${as[a.id] === true ? 'Ha venido' : as[a.id] === false ? 'Ha faltado' : 'Sin marcar'}</span></div>
+      <div class="att"><button class="si ${as[a.id] === true ? 'on' : ''}" data-a="asis" data-id="${a.id}" data-v="1" aria-label="Ha venido">${IC.ok}</button><button class="no ${as[a.id] === false ? 'on' : ''}" data-a="asis" data-id="${a.id}" data-v="0" aria-label="Ha faltado">${IC.x}</button></div></div>`).join('')}</div>`;
+    return html;
+  }
+  html += `<div class="list">${alumnosOrd().map(a => {
+    const as = asistencia(a.id);
+    const n = DB.marcas.filter(m => m.alumno === a.id).length;
+    return `<button class="li" data-a="ficha" data-id="${a.id}">
+      <div class="av">${esc(iniciales(a.nombre))}</div>
+      <div class="main"><b>${esc(a.nombre)}</b><span>${[a.cat, as.pct != null ? `Asistencia ${as.pct}%` : '', n ? `${n} marca${n === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</span>
+      ${as.pct != null ? `<div class="bar"><i style="width:${as.pct}%;${as.pct < 60 ? 'background:var(--red)' : as.pct < 80 ? 'background:var(--gold)' : ''}"></i></div>` : ''}</div>${IC.chev}</button>`;
+  }).join('')}</div>
+  <div class="btns"><button class="btn" data-a="editAlumno">${IC.plus} Añadir alumno</button><button class="btn" data-a="pegarLista">Pegar lista</button></div>`;
+  return html;
+}
+
+/* =====================================================================
+   HOJAS (ventanas que suben desde abajo)
+   ===================================================================== */
+let sheetOnClose = null;
+function abrir(titulo, sub, cuerpo, onClose) {
+  cerrar(true);
+  sheetOnClose = onClose || null;
+  $('#sheetRoot').innerHTML = `<div class="sheet-bg" data-a="cerrar"></div><div class="sheet" role="dialog"><div class="grab"></div>
+    <div class="sh"><div class="t"><b>${titulo}</b>${sub ? `<span>${sub}</span>` : ''}</div><button class="x" data-a="cerrar" aria-label="Cerrar">${IC.x}</button></div>
+    <div id="sheetBody">${cuerpo}</div></div>`;
+  requestAnimationFrame(() => { $('.sheet-bg')?.classList.add('on'); $('.sheet')?.classList.add('on'); });
+}
+function cerrar(inmediato) {
+  const root = $('#sheetRoot');
+  if (!root.innerHTML) return;
+  const cb = sheetOnClose; sheetOnClose = null;
+  if (inmediato === true) { root.innerHTML = ''; return; }
+  $('.sheet-bg')?.classList.remove('on'); $('.sheet')?.classList.remove('on');
+  setTimeout(() => { if (!$('.sheet.on')) root.innerHTML = ''; }, 220);
+  if (cb) cb();
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
+
+/* ---------- Día del calendario ---------- */
+function hojaDia(f) {
+  const x = infoDia(f), as = x.s.asist || {};
+  const vinieron = Object.values(as).filter(Boolean).length;
+  let sub = x.entreno ? (x.s.estado === 'extra' ? 'Entreno extra' : 'Día de entreno') : (x.motivo || 'No hay entreno');
+  let b = '';
+  if (x.comps.length) b += x.comps.map(c => `<div class="card" style="border-color:rgba(242,182,49,.45)"><div class="kicker" style="color:var(--gold)">Competición</div><b>${esc(c.nombre)}</b><div class="mut small">${[c.hora, c.lugar].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('');
+  if (x.entreno) {
+    b += `<label class="f"><span>Qué toca (plan)</span><textarea class="in" id="dPlan" placeholder="Ej.: Calentamiento 15' · 6×60 m rec. 2' · técnica de salida · estiramientos">${esc(x.s.plan || '')}</textarea></label>
+      <label class="f"><span>Qué hemos hecho / notas</span><textarea class="in" id="dHecho" placeholder="Cómo ha ido, cambios, quién ha destacado…">${esc(x.s.hecho || '')}</textarea></label>
+      <div class="btns" style="margin-top:0"><button class="btn pri" data-a="guardarDia" data-f="${f}">Guardar</button></div>
+      <div class="list" style="margin-top:14px">
+        <button class="li" data-a="pasarLista" data-f="${f}"><div class="main"><b>Asistencia</b><span>${x.listaPasada ? `${vinieron} de ${Object.keys(as).length} han venido` : 'Sin pasar lista'}</span></div>${IC.chev}</button>
+        <button class="li" data-a="apuntarMarcas" data-f="${f}"><div class="main"><b>Marcas de este día</b><span>${x.marcas.length ? x.marcas.length + ' apuntada' + (x.marcas.length === 1 ? '' : 's') : 'Ninguna todavía'}</span></div>${IC.chev}</button>
+      </div>`;
+    if (x.marcas.length) b += `<div class="list">${x.marcas.map(m => { const M = mod(m.mod); return `<div class="li"><div class="main"><b>${m.equipo ? esc(m.equipo.map(nombreCorto).join(', ')) : esc(nombreA(m.alumno))}</b><span>${esc(M.nombre)} · ${esc(m.prueba)}</span></div><span class="mk">${fmt(m.valor, M.tipo)}</span></div>`; }).join('')}</div>`;
+    b += x.habitual ? `<button class="btn danger full" data-a="cancelarDia" data-f="${f}">Cancelar este entreno</button>`
+      : `<button class="btn danger full" data-a="quitarExtra" data-f="${f}">Quitar entreno extra</button>`;
+  } else {
+    if (x.s.estado === 'cancelado') b += `<div class="card"><div class="mut">Cancelado: ${esc(x.motivo)}</div></div><button class="btn full" data-a="recuperarDia" data-f="${f}">Volver a poner el entreno</button>`;
+    else b += `<div class="card empty">${x.motivo ? esc(x.motivo) + '. ' : ''}Este día no hay entreno.</div><button class="btn full" data-a="extraDia" data-f="${f}">${IC.plus} Añadir entreno extra este día</button>`;
+  }
+  abrir(fLarga(f), sub, b);
+}
+
+/* ---------- Modalidad ---------- */
+function hojaModalidad(id) {
+  const M = mod(id);
+  if (UI.mod !== id) { UI.mod = id; UI.prueba = M.pruebas[0]; }
+  const p = UI.prueba;
+  let b = `<div class="chips">${M.pruebas.map(x => `<button class="chip ${x === p ? 'on' : ''}" data-a="prueba" data-p="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <button class="btn pri full" data-a="apuntarMarcas" data-f="${hoy()}" data-mod="${id}">${IC.plus} Apuntar marcas</button>`;
+  if (M.equipo) {
+    const ms = DB.marcas.filter(m => m.mod === id && m.prueba === p).sort((a, b) => b.fecha.localeCompare(a.fecha));
+    b += `<h2>Equipos</h2>` + (ms.length ? `<div class="list">${ms.map(m => `<div class="li"><div class="main"><b style="white-space:normal">${esc((m.equipo || []).map(nombreA).join(' · '))}</b><span>${fLarga(m.fecha)}</span></div><span class="mk">${fmt(m.valor, M.tipo)}</span><button class="icon-btn" data-a="borrarMarca" data-id="${m.id}" aria-label="Borrar">${IC.trash}</button></div>`).join('')}</div>` : `<div class="card empty">Sin tiempos de relevos en ${esc(p)}.</div>`);
+  } else {
+    const filas = alumnosOrd().map(a => ({ a, r: resumen(a.id, id, p) })).filter(x => x.r)
+      .sort((x, y) => M.tipo === 't' ? x.r.best.valor - y.r.best.valor : y.r.best.valor - x.r.best.valor);
+    b += `<h2>${esc(p)} · cada alumno</h2>`;
+    b += filas.length ? `<div class="list">${filas.map(({ a, r }) => {
+      const dl = r.anterior ? delta(M.tipo, r.anterior.valor, r.ultima.valor) : null;
+      return `<button class="li" data-a="historial" data-id="${a.id}" data-mod="${id}" data-p="${esc(p)}">
+        <div class="av">${esc(iniciales(a.nombre))}</div>
+        <div class="main"><b>${esc(a.nombre)}</b><span>Última ${fmt(r.ultima.valor, M.tipo)} (${fCorta(r.ultima.fecha)})${r.anterior ? ` · antes ${fmt(r.anterior.valor, M.tipo)}` : ''}</span></div>
+        <div class="mkcol"><div class="mk">${fmt(r.best.valor, M.tipo)}</div><div class="delta ${dl ? dl.cls : 'eq'}">${dl ? dl.txt : 'MM'}</div></div></button>`;
+    }).join('')}</div><div class="mut small" style="text-align:center">A la derecha: mejor marca, y lo que ha cambiado la última respecto a la anterior.</div>`
+      : `<div class="card empty">Todavía no hay marcas en ${esc(p)}.</div>`;
+  }
+  abrir(M.nombre, M.tipo === 't' ? 'Tiempos' : 'Distancias', b);
+}
+
+/* ---------- Apuntar marcas ---------- */
+function hojaApuntar(f, modId) {
+  const M = mod(modId || UI.mod || 'vel');
+  const p = M.pruebas.includes(UI.prueba) ? UI.prueba : M.pruebas[0];
+  const ej = M.tipo === 't' ? (M.id === 'res' ? '2:35,4' : '8,45') : '4,85';
+  let b = `<label class="f"><span>Modalidad</span><select class="in" id="amMod">${MODALIDADES.map(x => `<option value="${x.id}" ${x.id === M.id ? 'selected' : ''}>${x.nombre}</option>`).join('')}</select></label>
+    <div class="row"><label class="f sp"><span>Prueba</span><select class="in" id="amPrueba">${M.pruebas.map(x => `<option ${x === p ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <label class="f sp"><span>Fecha</span><input type="date" class="in" id="amFecha" value="${f}"></label></div>`;
+  if (!DB.alumnos.length) b += `<div class="card empty">Primero añade alumnos en la pestaña Alumnos.</div>`;
+  else if (M.equipo) {
+    const opts = `<option value="">—</option>` + alumnosOrd().map(a => `<option value="${a.id}">${esc(a.nombre)}</option>`).join('');
+    b += [1, 2, 3, 4].map(i => `<label class="f"><span>Relevista ${i}</span><select class="in amRel">${opts}</select></label>`).join('') +
+      `<label class="f"><span>Tiempo del equipo</span><input class="in" id="amRelT" inputmode="decimal" placeholder="Ej.: 52,30"></label>`;
+  } else {
+    const as = infoDia(f).s.asist || {};
+    const lista = alumnosOrd().sort((a, b) => (as[b.id] === true) - (as[a.id] === true));
+    b += `<div class="mut small" style="margin-bottom:8px">${M.tipo === 't' ? `Tiempo en segundos (8,45) o minutos:segundos (${M.id === 'res' ? '2:35,4' : '1:05,2'}).` : 'Metros (4,85).'} Deja en blanco a quien no la haya hecho.</div>
+      <div class="list">${lista.map(a => { const r = resumen(a.id, M.id, p); return `<div class="li"><div class="main"><b>${esc(a.nombre)}</b><span>${r ? `Última ${fmt(r.ultima.valor, M.tipo)} · MM ${fmt(r.best.valor, M.tipo)}` : 'Sin marcas'}${as[a.id] === false ? ' · ha faltado' : ''}</span></div><input class="mkin" data-al="${a.id}" inputmode="decimal" placeholder="${ej}"></div>`; }).join('')}</div>`;
+  }
+  b += `<button class="btn pri full" data-a="guardarMarcas" data-mod="${M.id}">Guardar marcas</button>`;
+  abrir('Apuntar marcas', M.nombre, b);
+  $('#amMod').onchange = e => { UI.mod = e.target.value; UI.prueba = mod(e.target.value).pruebas[0]; hojaApuntar($('#amFecha').value || f, e.target.value); };
+  $('#amPrueba').onchange = e => { UI.prueba = e.target.value; hojaApuntar($('#amFecha').value || f, M.id); };
+}
+function guardarMarcas(modId) {
+  const M = mod(modId), f = $('#amFecha').value, p = $('#amPrueba').value;
+  if (!f) return toast('Pon la fecha');
+  const nuevas = [];
+  if (M.equipo) {
+    const eq = [...document.querySelectorAll('.amRel')].map(s => s.value).filter(Boolean);
+    const v = leerMarca($('#amRelT').value, M.tipo);
+    if (eq.length < 2) return toast('Elige a los relevistas');
+    if (new Set(eq).size !== eq.length) return toast('Hay un relevista repetido');
+    if (v == null || isNaN(v)) return toast('Tiempo no válido');
+    nuevas.push({ id: uid(), t: Date.now(), fecha: f, mod: modId, prueba: p, equipo: eq, valor: v });
+  } else {
+    for (const inp of document.querySelectorAll('.mkin')) {
+      const v = leerMarca(inp.value, M.tipo);
+      if (v == null) continue;
+      if (isNaN(v)) { inp.focus(); return toast('Marca no válida: ' + inp.value); }
+      nuevas.push({ id: uid(), t: Date.now(), fecha: f, mod: modId, prueba: p, alumno: inp.dataset.al, valor: v });
+    }
+    if (!nuevas.length) return toast('No has puesto ninguna marca');
+  }
+  // Si se apuntan marcas un día sin entreno, cuenta como entreno extra
+  if (!infoDia(f).entreno) sesion(f).estado = 'extra';
+  DB.marcas.push(...nuevas); guardar();
+  UI.mod = modId; UI.prueba = p;
+  toast(nuevas.length === 1 ? 'Marca guardada' : nuevas.length + ' marcas guardadas');
+  hojaModalidad(modId); render();
+}
+
+/* ---------- Historial de un alumno en una prueba ---------- */
+function hojaHistorial(aid, modId, p) {
+  const M = mod(modId), r = resumen(aid, modId, p);
+  if (!r) return cerrar();
+  const dl = delta(M.tipo, r.primera.valor, r.ultima.valor);
+  let b = `<div class="card"><div class="stat3"><div class="stat"><span>Primera</span><b>${fmt(r.primera.valor, M.tipo)}</b></div><div class="stat"><span>Ahora</span><b>${fmt(r.ultima.valor, M.tipo)}</b></div><div class="stat"><span>Mejor</span><b style="color:var(--gold)">${fmt(r.best.valor, M.tipo)}</b></div></div>
+    ${r.h.length > 1 ? `<div class="row" style="margin-top:12px">${spark(r.h.map(m => m.valor), M.tipo, 200, 44)}<span class="sp"></span><span class="delta ${dl.cls}" style="font-size:15px">${dl.txt}</span></div>
+    <div class="mut small" style="margin-top:6px">Antes hacía ${fmt(r.primera.valor, M.tipo)}, ahora ${fmt(r.ultima.valor, M.tipo)}.</div>` : ''}</div>
+    <div class="list">${[...r.h].reverse().map((m, i, arr) => { const prev = arr[i + 1]; const d = prev ? delta(M.tipo, prev.valor, m.valor) : null;
+      return `<div class="li"><div class="main"><b>${fLarga(m.fecha)}</b>${m === r.best ? '<span style="color:var(--gold)">Mejor marca</span>' : ''}</div><div class="mkcol"><div class="mk">${fmt(m.valor, M.tipo)}</div>${d ? `<div class="delta ${d.cls}">${d.txt}</div>` : ''}</div><button class="icon-btn" data-a="borrarMarca" data-id="${m.id}" aria-label="Borrar">${IC.trash}</button></div>`; }).join('')}</div>`;
+  abrir(esc(nombreA(aid)), `${esc(M.nombre)} · ${esc(p)}`, b);
+}
+
+/* ---------- Ficha de alumno ---------- */
+function hojaFicha(aid) {
+  const a = alumno(aid); if (!a) return;
+  const as = asistencia(aid);
+  let b = `<div class="stat3"><div class="stat"><b>${as.pct != null ? as.pct + '%' : '—'}</b><span>Asistencia</span></div><div class="stat"><b>${as.vino}</b><span>Ha venido</span></div><div class="stat"><b style="${as.faltas.length ? 'color:var(--red)' : ''}">${as.faltas.length}</b><span>Faltas</span></div></div>`;
+  if (as.faltas.length) b += `<div class="mut small" style="margin-top:8px">Faltas: ${as.faltas.slice(0, 8).map(fCorta).join(', ')}${as.faltas.length > 8 ? '…' : ''}</div>`;
+  b += `<h2>Progreso</h2>`;
+  const filas = [];
+  for (const M of MODALIDADES) { if (M.equipo) continue; for (const p of M.pruebas) { const r = resumen(aid, M.id, p); if (r) filas.push({ M, p, r }); } }
+  b += filas.length ? filas.map(({ M, p, r }) => {
+    const dl = r.h.length > 1 ? delta(M.tipo, r.primera.valor, r.ultima.valor) : null;
+    return `<button class="card" style="display:block;width:100%;text-align:left" data-a="historial" data-id="${aid}" data-mod="${M.id}" data-p="${esc(p)}">
+      <div class="row"><b class="sp">${esc(M.nombre)} · ${esc(p)}</b>${spark(r.h.map(m => m.valor), M.tipo, 70, 26)}</div>
+      ${dl ? `<div class="prog"><span class="mut">Antes</span><b>${fmt(r.primera.valor, M.tipo)}</b><span class="ar">→</span><span class="mut">Ahora</span><b>${fmt(r.ultima.valor, M.tipo)}</b><span class="sp"></span><span class="delta ${dl.cls}">${dl.txt}</span></div>`
+        : `<div class="prog"><span class="mut">Marca</span><b>${fmt(r.ultima.valor, M.tipo)}</b><span class="mut">· ${fCorta(r.ultima.fecha)}</span></div>`}
+      <div class="mut small" style="margin-top:4px">Mejor marca ${fmt(r.best.valor, M.tipo)} · ${r.h.length} marca${r.h.length === 1 ? '' : 's'}</div></button>`;
+  }).join('') : `<div class="card empty">Sin marcas todavía.</div>`;
+  const rel = DB.marcas.filter(m => m.equipo && m.equipo.includes(aid));
+  if (rel.length) b += `<div class="card"><b>Relevos</b>${rel.map(m => `<div class="row small" style="margin-top:8px"><span class="sp">${esc(m.prueba)} · ${fCorta(m.fecha)}</span><span class="mk" style="font-size:16px">${fmt(m.valor, 't')}</span></div>`).join('')}</div>`;
+  b += `<label class="f" style="margin-top:14px"><span>Notas del entrenador</span><textarea class="in" id="fNotas" placeholder="Lesiones, objetivos, en qué tiene que mejorar…">${esc(a.notas || '')}</textarea></label>
+    <div class="btns"><button class="btn" data-a="editAlumno" data-id="${aid}">Editar datos</button></div>`;
+  abrir(esc(a.nombre), esc(a.cat || ''), b, () => {
+    const t = $('#fNotas'); if (t && t.value !== (a.notas || '')) { a.notas = t.value; guardar(); toast('Notas guardadas'); }
+  });
+}
+function hojaEditAlumno(aid) {
+  const a = aid ? alumno(aid) : { nombre: '', cat: 'Sub-18' };
+  abrir(aid ? 'Editar alumno' : 'Nuevo alumno', '', `
+    <label class="f"><span>Nombre y apellido</span><input class="in" id="eaNom" value="${esc(a.nombre)}" autocomplete="off"></label>
+    <label class="f"><span>Categoría</span><select class="in" id="eaCat">${['Sub-14', 'Sub-16', 'Sub-18', 'Sub-20'].map(c => `<option ${c === a.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+    <button class="btn pri full" data-a="guardarAlumno" data-id="${aid || ''}">Guardar</button>
+    ${aid ? `<button class="btn danger full" style="margin-top:10px" data-a="borrarAlumno" data-id="${aid}">Borrar alumno</button>` : ''}`);
+  setTimeout(() => $('#eaNom')?.focus(), 250);
+}
+function hojaPegarLista() {
+  abrir('Pegar lista', 'Un alumno por línea', `<textarea class="in" id="plTxt" style="min-height:220px" placeholder="Lucía García\nMarcos Pérez\n…"></textarea>
+    <label class="f" style="margin-top:12px"><span>Categoría</span><select class="in" id="plCat">${['Sub-14', 'Sub-16', 'Sub-18', 'Sub-20'].map(c => `<option ${c === 'Sub-18' ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+    <button class="btn pri full" data-a="guardarLista">Añadir alumnos</button>`);
+}
+
+/* ---------- Asistencia ---------- */
+function irALista(f) { UI.listaFecha = f; UI.alumnosVista = 'asis'; cerrar(true); ir('alumnos'); }
+
+/* ---------- Competiciones ---------- */
+function hojaComps() {
+  const cs = [...DB.comps].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const fut = cs.filter(c => c.fecha >= hoy()), pas = cs.filter(c => c.fecha < hoy()).reverse();
+  abrir('Competiciones', 'Menores (Sub-18) y otras', `<button class="btn pri full" data-a="editComp">${IC.plus} Añadir competición</button>
+    <h2>Próximas</h2>${fut.length ? `<div class="list">${fut.map(compLi).join('')}</div>` : '<div class="card empty">Ninguna.</div>'}
+    ${pas.length ? `<h2>Pasadas</h2><div class="list">${pas.map(compLi).join('')}</div>` : ''}`);
+}
+function hojaEditComp(id) {
+  const c = id ? DB.comps.find(x => x.id === id) : { nombre: '', fecha: hoy(), hora: '', lugar: 'Gallur', nota: '' };
+  abrir(id ? 'Competición' : 'Nueva competición', '', `
+    <label class="f"><span>Nombre</span><input class="in" id="ecNom" value="${esc(c.nombre)}" placeholder="Ej.: Campeonato de Madrid Sub-18 en pista cubierta"></label>
+    <div class="row"><label class="f sp"><span>Fecha</span><input type="date" class="in" id="ecFecha" value="${c.fecha}"></label><label class="f sp"><span>Hora</span><input type="time" class="in" id="ecHora" value="${esc(c.hora || '')}"></label></div>
+    <label class="f"><span>Lugar</span><input class="in" id="ecLugar" value="${esc(c.lugar || '')}"></label>
+    <label class="f"><span>Notas (pruebas, quién va, inscripción…)</span><textarea class="in" id="ecNota">${esc(c.nota || '')}</textarea></label>
+    <button class="btn pri full" data-a="guardarComp" data-id="${id || ''}">Guardar</button>
+    ${id ? `<button class="btn danger full" style="margin-top:10px" data-a="borrarComp" data-id="${id}">Borrar competición</button>` : ''}`);
+}
+
+/* ---------- Ajustes ---------- */
+function hojaAjustes() {
+  abrir('Ajustes', 'Versión ' + APP_VERSION, `
+    <label class="f"><span>Nombre del club</span><input class="in" id="ajClub" value="${esc(DB.cfg.club || CLUB.nombre)}"></label>
+    <label class="f"><span>Subtítulo</span><input class="in" id="ajSub" value="${esc(DB.cfg.sub || CLUB.sub)}"></label>
+    <button class="btn pri full" data-a="guardarAjustes">Guardar</button>
+    <h2>Copia de seguridad</h2>
+    <div class="card small mut">Todo se guarda en este móvil. Descarga una copia de vez en cuando (y antes de cambiar de móvil) para no perder nada.</div>
+    <div class="btns"><button class="btn" data-a="exportar">Descargar copia</button><button class="btn" data-a="importar">Cargar copia</button></div>
+    <input type="file" id="ajFile" accept="application/json,.json" hidden>`);
+  $('#ajFile').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const d = JSON.parse(await file.text());
+      if (!d || !Array.isArray(d.alumnos) || !Array.isArray(d.marcas)) throw 0;
+      if (!confirm('Se sustituirán los datos de este móvil por los de la copia. ¿Seguir?')) return;
+      localStorage.setItem(KEY, JSON.stringify(d)); DB = cargar(); cerrar(true); render(); toast('Copia cargada');
+    } catch (err) { toast('Ese archivo no es una copia válida'); }
+  };
+}
+
+/* =====================================================================
+   ACCIONES
+   ===================================================================== */
+const ACT = {
+  cerrar: () => cerrar(),
+  ajustes: () => hojaAjustes(),
+  mes: d => { const [y, m] = UI.mes.split('-').map(Number); const n = new Date(y, m - 1 + Number(d.d), 1); UI.mes = `${n.getFullYear()}-${pad(n.getMonth() + 1)}`; render(); },
+  dia: d => hojaDia(d.f),
+  guardarDia: d => { const s = sesion(d.f); s.plan = $('#dPlan').value.trim(); s.hecho = $('#dHecho').value.trim(); guardar(); render(); toast('Entreno guardado'); cerrar(); },
+  cancelarDia: d => { const m = prompt('Motivo (opcional)', 'Entreno cancelado'); if (m === null) return; const s = sesion(d.f); s.estado = 'cancelado'; s.motivo = m || 'Entreno cancelado'; guardar(); render(); hojaDia(d.f); },
+  recuperarDia: d => { const s = sesion(d.f); delete s.estado; delete s.motivo; guardar(); render(); hojaDia(d.f); },
+  extraDia: d => { sesion(d.f).estado = 'extra'; guardar(); render(); hojaDia(d.f); },
+  quitarExtra: d => { const s = sesion(d.f); delete s.estado; guardar(); render(); hojaDia(d.f); },
+  pasarLista: d => irALista(d.f),
+  modalidad: d => hojaModalidad(d.id),
+  prueba: d => { UI.prueba = d.p; hojaModalidad(UI.mod); },
+  apuntarMarcas: d => hojaApuntar(d.f || hoy(), d.mod),
+  guardarMarcas: d => guardarMarcas(d.mod),
+  historial: d => hojaHistorial(d.id, d.mod, d.p),
+  borrarMarca: d => {
+    const m = DB.marcas.find(x => x.id === d.id); if (!m || !confirm('¿Borrar esta marca?')) return;
+    DB.marcas = DB.marcas.filter(x => x.id !== d.id); guardar(); render();
+    if (m.equipo || !resumen(m.alumno, m.mod, m.prueba)) hojaModalidad(m.mod); else hojaHistorial(m.alumno, m.mod, m.prueba);
+  },
+  progMod: d => { UI.progMod = d.id; render(); },
+  aVista: d => { UI.alumnosVista = d.v; render(); },
+  listaDia: d => { const f = UI.listaFecha; UI.listaFecha = Number(d.d) < 0 ? (anteriorEntreno(addD(f, -1)) || f) : (siguienteEntreno(f, false) || f); render(); },
+  asis: d => { const s = sesion(UI.listaFecha); s.asist ||= {}; const v = d.v === '1'; if (s.asist[d.id] === v) delete s.asist[d.id]; else s.asist[d.id] = v; if (!infoDia(UI.listaFecha).entreno) s.estado = 'extra'; guardar(); render(); },
+  todosVinieron: () => { const s = sesion(UI.listaFecha); s.asist ||= {}; for (const a of DB.alumnos) if (!(a.id in s.asist)) s.asist[a.id] = true; if (!infoDia(UI.listaFecha).entreno) s.estado = 'extra'; guardar(); render(); toast('Marcados los que faltaban'); },
+  ficha: d => hojaFicha(d.id),
+  editAlumno: d => hojaEditAlumno(d.id),
+  guardarAlumno: d => {
+    const nombre = $('#eaNom').value.trim().replace(/\s+/g, ' '); if (!nombre) return toast('Pon el nombre');
+    if (d.id) { const a = alumno(d.id); a.nombre = nombre; a.cat = $('#eaCat').value; }
+    else DB.alumnos.push({ id: uid(), nombre, cat: $('#eaCat').value, notas: '' });
+    guardar(); render(); toast('Alumno guardado'); d.id ? hojaFicha(d.id) : cerrar();
+  },
+  borrarAlumno: d => {
+    const a = alumno(d.id); if (!confirm(`¿Borrar a ${a.nombre}? Se borran también sus marcas.`)) return;
+    DB.alumnos = DB.alumnos.filter(x => x.id !== d.id); DB.borrados.push(d.id);
+    DB.marcas = DB.marcas.filter(m => m.alumno !== d.id);
+    for (const f in DB.sesiones) if (DB.sesiones[f].asist) delete DB.sesiones[f].asist[d.id];
+    guardar(); cerrar(true); render(); toast('Alumno borrado');
+  },
+  pegarLista: () => hojaPegarLista(),
+  guardarLista: () => {
+    const cat = $('#plCat').value;
+    const nombres = $('#plTxt').value.split('\n').map(s => s.replace(/^\s*\d+[.)-]?\s*/, '').trim().replace(/\s+/g, ' ')).filter(Boolean);
+    let n = 0;
+    for (const nombre of nombres) if (!DB.alumnos.some(a => a.nombre.toLowerCase() === nombre.toLowerCase())) { DB.alumnos.push({ id: uid() + n, nombre, cat, notas: '' }); n++; }
+    guardar(); cerrar(); render(); toast(n + ' alumno' + (n === 1 ? '' : 's') + ' añadido' + (n === 1 ? '' : 's'));
+  },
+  comps: () => hojaComps(),
+  editComp: d => hojaEditComp(d.id),
+  guardarComp: d => {
+    const c = { nombre: $('#ecNom').value.trim(), fecha: $('#ecFecha').value, hora: $('#ecHora').value, lugar: $('#ecLugar').value.trim(), nota: $('#ecNota').value.trim() };
+    if (!c.nombre || !c.fecha) return toast('Pon nombre y fecha');
+    if (d.id) Object.assign(DB.comps.find(x => x.id === d.id), c); else DB.comps.push({ id: uid(), ...c });
+    guardar(); render(); toast('Competición guardada'); hojaComps();
+  },
+  borrarComp: d => { if (!confirm('¿Borrar esta competición?')) return; DB.comps = DB.comps.filter(x => x.id !== d.id); DB.borrados.push(d.id); guardar(); render(); hojaComps(); },
+  nuevoAviso: () => abrir('Nuevo aviso', 'Sale en Inicio', `<label class="f"><span>Aviso</span><textarea class="in" id="avTxt" placeholder="Ej.: El jueves traed la autorización firmada para Gallur"></textarea></label>
+    <label class="f"><span>Mostrar hasta (opcional)</span><input type="date" class="in" id="avHasta"></label>
+    <button class="btn pri full" data-a="guardarAviso">Guardar aviso</button>`),
+  guardarAviso: () => { const t = $('#avTxt').value.trim(); if (!t) return toast('Escribe el aviso'); DB.avisos.unshift({ id: uid(), texto: t, hasta: $('#avHasta').value || '' }); guardar(); cerrar(); render(); },
+  borrarAviso: d => { if (!confirm('¿Quitar este aviso?')) return; DB.avisos = DB.avisos.filter(a => a.id !== d.id); guardar(); render(); },
+  guardarAjustes: () => { DB.cfg.club = $('#ajClub').value.trim(); DB.cfg.sub = $('#ajSub').value.trim(); guardar(); render(); cerrar(); toast('Guardado'); },
+  exportar: () => {
+    const blob = new Blob([JSON.stringify(DB, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `atletismo-copia-${hoy()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  importar: () => $('#ajFile').click(),
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { cerrar(true); return ir(t.dataset.tab); }
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const f = ACT[el.dataset.a]; if (f) f(el.dataset, el);
+});
+
+/* =====================================================================
+   AUTOACTUALIZACIÓN (para el icono de la pantalla de inicio)
+   ===================================================================== */
+async function checkUpdate() {
+  try {
+    const r = await fetch(new URL('index.html', location.href).href + '?nc=' + Date.now(), { cache: 'no-store' });
+    const m = (await r.text()).match(/const APP_VERSION = '([^']+)'/);
+    const qs = new URLSearchParams(location.search);
+    if (m && m[1] !== APP_VERSION && qs.get('v') !== m[1]) { const u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.href); }
+  } catch (e) {}
+}
+let ultimoDia = hoy();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); if (hoy() !== ultimoDia) { ultimoDia = hoy(); UI.listaFecha = null; } if (!$('.sheet')) render(); } });
+
+render();
+checkUpdate();
+</script>
+</body>
+</html>
